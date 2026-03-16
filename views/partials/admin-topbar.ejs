@@ -1,0 +1,115 @@
+<%
+  const headerTitle =
+    typeof title !== "undefined" && title ? title : "KIVO ADMIN";
+  const backLink = typeof backUrl !== "undefined" && backUrl ? backUrl : null;
+  const backText = typeof backLabel !== "undefined" && backLabel ? backLabel : "Orqaga";
+  const action = typeof cta !== "undefined" && cta ? cta : null;
+  const current = typeof activePage !== "undefined" ? activePage : "";
+  const isSuper = typeof isSuperAdmin !== "undefined" ? isSuperAdmin : false;
+  const allowed = Array.isArray(allowedSections) ? allowedSections : [];
+  const can = (key) => isSuper || allowed.includes(key);
+  const userLabel = typeof currentUser !== "undefined" && currentUser ? currentUser.username : "Admin";
+  const userAvatar = typeof currentUser !== "undefined" && currentUser ? currentUser.avatar_url : null;
+  const userInitial = userLabel ? userLabel.slice(0, 1).toUpperCase() : "A";
+%>
+<header class="topbar admin-bar">
+  <div class="admin-topbar-left">
+    <button class="topbar-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+      <i class="ri-menu-line icon"></i>
+    </button>
+    <div class="logo"><%= headerTitle %></div>
+    <div class="crm-icons">
+      <% if (can('settings')) { %>
+        <a href="/admin/settings" title="Sozlamalar"><i class="ri-settings-3-line icon"></i></a>
+      <% } %>
+      <a href="/admin/ai" title="AI"><i class="ri-sparkling-line icon"></i></a>
+      <a href="#" title="Xabarlar"><i class="ri-mail-line icon"></i></a>
+      <a href="#" title="Bildirishnoma"><i class="ri-notification-3-line icon"></i></a>
+      <div class="admin-search">
+        <i class="ri-search-line icon"></i>
+        <input type="text" placeholder="O'quvchi qidirish" />
+      </div>
+    </div>
+  </div>
+  <div class="admin-topbar-right">
+    <div class="admin-profile">
+      <div class="admin-avatar">
+        <% if (userAvatar) { %>
+          <img src="<%= userAvatar %>" alt="Avatar" />
+        <% } else { %>
+          <span><%= userInitial %></span>
+        <% } %>
+      </div>
+      <span class="admin-name"><%= userLabel %></span>
+      <div class="admin-profile-menu">
+        <a href="/admin/profile" class="link"><i class="ri-user-line icon"></i> Profil</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i> Chiqish</a>
+      </div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <% if (backLink) { %>
+      <a href="<%= backLink %>" class="btn ghost"><i class="ri-arrow-left-line icon"></i> <%= backText %></a>
+    <% } %>
+    <% if (action) { %>
+      <a href="<%= action.href %>" class="btn"><i class="<%= action.icon %> icon"></i> <%= action.label %></a>
+    <% } %>
+    <% if (can('analytics')) { %>
+      <a href="/admin/analytics" class="link <%= current === 'analytics' ? 'active' : '' %>"><i class="ri-bar-chart-2-line icon"></i> Analitika</a>
+    <% } %>
+    <% if (can('lessons')) { %>
+      <a href="/admin/lessons" class="link <%= current === 'lessons' ? 'active' : '' %>"><i class="ri-calendar-schedule-line icon"></i> Darslar</a>
+    <% } %>
+    <% if (can('clients')) { %>
+      <a href="/admin/clients" class="link <%= current === 'clients' ? 'active' : '' %>"><i class="ri-user-3-line icon"></i> Mijozlar</a>
+    <% } %>
+    <% if (can('exams')) { %>
+      <a href="/admin/exams" class="link <%= current === 'exams' ? 'active' : '' %>"><i class="ri-graduation-cap-line icon"></i> Imtihonlar</a>
+    <% } %>
+    <% if (can('groups')) { %>
+      <a href="/admin/groups" class="link <%= current === 'groups' ? 'active' : '' %>"><i class="ri-team-line icon"></i> Guruhlar</a>
+    <% } %>
+    <% if (can('users')) { %>
+      <a href="/admin/users" class="link <%= current === 'users' ? 'active' : '' %>"><i class="ri-user-star-line icon"></i> Pedagoglar</a>
+    <% } %>
+    <% if (can('presence')) { %>
+      <a href="/admin/presence" class="link <%= current === 'presence' ? 'active' : '' %>"><i class="ri-wallet-3-line icon"></i> Moliya</a>
+    <% } %>
+    <% if (can('leads')) { %>
+      <a href="/admin/leads" class="link <%= current === 'leads' ? 'active' : '' %>"><i class="ri-profile-line icon"></i> Lidlar</a>
+    <% } %>
+    <% if (can('hr')) { %>
+      <a href="/admin/hr" class="link <%= current === 'hr' ? 'active' : '' %>"><i class="ri-id-card-line icon"></i> HR</a>
+    <% } %>
+  </div>
+</header>
+<script>
+  document.body.classList.add("admin-layout");
+  (function () {
+    const toggle = document.querySelector(".topbar-menu-toggle");
+    if (!toggle) return;
+    if (localStorage.getItem("adminNavCollapsed") === "1") {
+      document.body.classList.add("admin-nav-collapsed");
+    }
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("admin-nav-collapsed");
+      localStorage.setItem(
+        "adminNavCollapsed",
+        document.body.classList.contains("admin-nav-collapsed") ? "1" : "0"
+      );
+    });
+  })();
+
+  (function () {
+    const profile = document.querySelector(".admin-profile");
+    if (!profile) return;
+    profile.addEventListener("click", (e) => {
+      e.stopPropagation();
+      profile.classList.toggle("open");
+    });
+    document.addEventListener("click", () => profile.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") profile.classList.remove("open");
+    });
+  })();
+</script>

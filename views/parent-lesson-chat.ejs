@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ota-ona - Dars chat</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO PARENT</div>
+      <div class="top-actions">
+        <a href="/parent" class="link"><i class="ri-arrow-left-line icon"></i>Orqaga</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-chat-3-line icon"></i>Kunlik chat</h1>
+      <p class="muted">
+        <strong><%= student.username %></strong> ·
+        <%= lesson.title %> ·
+        <%= lesson.subject %> ·
+        <%= lesson.group_name || "-" %> ·
+        <%= date %>
+      </p>
+
+      <% if (classComment) { %>
+        <div class="card">
+          <h2><i class="ri-megaphone-line icon"></i>Ustozning umumiy kommenti</h2>
+          <p><%= classComment %></p>
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <div class="chat-card">
+        <div class="chat-thread">
+          <% if (!thread || thread.length === 0) { %>
+            <p class="muted">Hozircha izohlar yo'q. Birinchi bo'lib yozing.</p>
+          <% } else { %>
+            <% thread.forEach(msg => { %>
+              <div class="chat-message <%= msg.author_role === 'parent' ? 'from-me' : 'from-them' %>" data-msg-id="<%= msg.id %>">
+                <div class="chat-bubble">
+                  <% if (msg.comment) { %>
+                    <div class="chat-text"><%= msg.comment %></div>
+                  <% } %>
+                  <% if (msg.attachment_url) { %>
+                    <img class="chat-image" src="<%= msg.attachment_url %>" alt="Rasm" />
+                  <% } %>
+                  <div class="chat-meta">
+                    <span><%= msg.author_role === 'parent' ? 'Ota-ona' : 'Ustoz' %></span>
+                    <span>·</span>
+                    <span><%= msg.created_at %></span>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+        <form method="post" action="/parent/lesson/<%= lesson.id %>/comment" class="chat-form" enctype="multipart/form-data">
+          <input type="hidden" name="student_id" value="<%= student.id %>" />
+          <input type="hidden" name="lesson_date" value="<%= date %>" />
+          <input type="text" name="comment" placeholder="Ustozga xabar yozing" />
+          <input type="file" name="image" accept="image/*" />
+          <button type="submit" class="btn"><i class="ri-send-plane-2-line icon"></i>Yuborish</button>
+        </form>
+      </div>
+    </main>
+    <script>
+      (function () {
+        const thread = document.querySelector(".chat-thread");
+        if (!thread) return;
+        const lessonId = <%= lesson.id %>;
+        const studentId = <%= student.id %>;
+        const date = "<%= date %>";
+        const seen = new Set(Array.from(document.querySelectorAll("[data-msg-id]")).map((el) => el.dataset.msgId));
+        const source = new EventSource(`/parent/chat/stream?lesson_id=${lessonId}&student_id=${studentId}&date=${encodeURIComponent(date)}`);
+
+        const renderMessage = (msg) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = `chat-message ${msg.author_role === "parent" ? "from-me" : "from-them"}`;
+          wrapper.dataset.msgId = msg.id;
+          const bubble = document.createElement("div");
+          bubble.className = "chat-bubble";
+
+          if (msg.comment) {
+            const text = document.createElement("div");
+            text.className = "chat-text";
+            text.textContent = msg.comment;
+            bubble.appendChild(text);
+          }
+
+          if (msg.attachment_url) {
+            const img = document.createElement("img");
+            img.className = "chat-image";
+            img.src = msg.attachment_url;
+            img.alt = "Rasm";
+            bubble.appendChild(img);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "chat-meta";
+          meta.textContent = `${msg.author_role === "parent" ? "Ota-ona" : "Ustoz"} · ${msg.created_at}`;
+          bubble.appendChild(meta);
+
+          wrapper.appendChild(bubble);
+          thread.appendChild(wrapper);
+          thread.scrollTop = thread.scrollHeight;
+        };
+
+        source.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            if (!msg || seen.has(String(msg.id))) return;
+            seen.add(String(msg.id));
+            renderMessage(msg);
+          } catch (e) {}
+        };
+      })();
+    </script>
+  </body>
+</html>

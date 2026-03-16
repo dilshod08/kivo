@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Guruhga mijoz biriktirish</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { backUrl: "/admin/groups", activePage: "groups" }) %>
+
+    <main class="admin">
+      <h1><i class="ri-user-add-line icon"></i>Guruhga mijoz biriktirish</h1>
+      <p class="muted">Guruh: <strong><%= group.name %></strong></p>
+
+      <% if (clients.length === 0) { %>
+        <p class="muted">Mijozlar topilmadi.</p>
+      <% } else { %>
+        <form method="post" action="/admin/groups/assign/<%= group.id %>" class="form">
+          <div class="options-list">
+            <% clients.forEach(st => { %>
+              <label class="check">
+                <input
+                  type="checkbox"
+                  name="client_ids"
+                  value="<%= st.id %>"
+                  <%= (selectedIds || []).includes(st.id) ? 'checked' : '' %>
+                />
+                <%= st.full_name %>
+                <% if (st.phone) { %><span class="muted">(<%= st.phone %>)</span><% } %>
+                <% if (st.login_code) { %>
+                  <span class="muted">Login: <%= st.login_code %></span>
+                <% } %>
+                <% if (st.init_password) { %>
+                  <span class="muted">Parol: <%= st.init_password %></span>
+                <% } %>
+              </label>
+            <% }) %>
+          </div>
+          <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+        </form>
+      <% } %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analitika - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "analytics" }) %>
+
+    <main class="admin">
+      <div class="analytics-header">
+        <div class="analytics-tabs">
+          <button class="analytics-tab active" type="button">Ishchi stol</button>
+          <button class="analytics-tab" type="button">Hisobotlar</button>
+        </div>
+        <div class="analytics-actions">
+          <button class="analytics-btn primary" type="button"><i class="ri-add-line icon"></i>Qo'shish</button>
+          <button class="analytics-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+          <button class="analytics-btn danger" type="button"><i class="ri-delete-bin-6-line icon"></i>O'chirish</button>
+          <button class="analytics-btn" type="button"><i class="ri-more-2-line icon"></i>Boshqa</button>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <div class="analytics-title">Moliyaviy</div>
+          <div class="analytics-chart chart-line"></div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-title">Savdo voronkasi holati</div>
+          <div class="analytics-chart chart-bars"></div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-title">Menejerlar samaradorligi</div>
+          <div class="analytics-chart chart-line"></div>
+        </div>
+      </div>
+
+      <div class="analytics-card analytics-wide">
+        <div class="analytics-title">Realizatsiya</div>
+        <div class="analytics-chart chart-lines"></div>
+      </div>
+
+      <div class="analytics-card analytics-wide">
+        <div class="analytics-title">Daromad va realizatsiya</div>
+        <div class="analytics-chart chart-bars"></div>
+      </div>
+    </main>
+  </body>
+</html>

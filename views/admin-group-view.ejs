@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Guruh</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "groups", backUrl: "/admin/groups" }) %>
+
+    <main class="admin">
+      <div class="group-view-toolbar">
+        <a class="groups-btn ghost" href="/admin/groups"><i class="ri-arrow-left-line icon"></i>Ortga</a>
+        <a class="groups-btn" href="/admin/groups/edit/<%= group.id %>"><i class="ri-pencil-line icon"></i>Tahrirlash</a>
+        <form method="post" action="/admin/groups/archive/<%= group.id %>" class="inline">
+          <button class="groups-btn danger" type="submit"><i class="ri-archive-line icon"></i>Arxivga</button>
+        </form>
+        <button class="groups-btn" type="button" data-group-copy><i class="ri-file-copy-line icon"></i>Nusxa olish</button>
+        <a class="groups-btn" href="/admin/lessons/group/<%= group.id %>"><i class="ri-file-chart-line icon"></i>Hisobot</a>
+      </div>
+
+      <div class="group-view-body">
+        <div class="group-view-main">
+          <div class="group-view-card">
+            <div class="group-view-head">
+              <div>
+                <h3><%= group.name %></h3>
+                <div class="group-view-sub"><%= group.location || "-" %></div>
+              </div>
+              <div class="group-view-date">
+                <div>O'qish boshlangan sana</div>
+                <strong><%= group.start_date ? group.start_date.split("-").reverse().join(".") : "-" %></strong>
+              </div>
+            </div>
+            <div class="group-view-section">
+              <div class="group-view-section-title">Darslar jadvali</div>
+              <div class="group-view-calendar" id="groupViewCalendar"></div>
+            </div>
+            <div class="group-view-section">
+              <div class="group-view-section-title">Fayllar</div>
+              <div class="group-view-files">Hozircha fayl yo'q</div>
+            </div>
+            <div class="group-view-section">
+              <div class="group-view-section-title">Izohlar</div>
+              <div class="group-view-comments">
+                <textarea rows="2" placeholder="Izoh yozing"></textarea>
+                <button class="btn">Saqlash</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="group-view-side">
+          <div class="group-view-info">
+            <div class="group-view-info-row">
+              <span>Darslar</span>
+              <strong><%= group.lesson_count || 0 %></strong>
+            </div>
+            <div class="group-view-info-row">
+              <span>Akadem. soat</span>
+              <strong><%= group.academic_hours || 0 %></strong>
+            </div>
+            <div class="group-view-info-row">
+              <span>Limit</span>
+              <strong>30</strong>
+            </div>
+            <div class="group-view-info-row">
+              <span>Fan</span>
+              <strong><%= group.subject || "-" %></strong>
+            </div>
+            <div class="group-view-info-row">
+              <span>Mas'ul pedagog</span>
+              <strong><%= group.teacher || "-" %></strong>
+            </div>
+          </div>
+          <div class="group-view-students">
+            <div class="group-view-students-head">
+              <span>O'quvchilar (<%= group.student_count || 0 %>)</span>
+              <a class="link" href="/admin/groups/assign/<%= group.id %>">Qo'shish</a>
+            </div>
+            <ul>
+              <% (group.students || []).forEach(st => { %>
+                <li><%= st.username %></li>
+              <% }) %>
+            </ul>
+          </div>
+          <div class="group-view-regular">
+            <div class="group-view-regular-head">
+              <span>Doimiy darslar</span>
+            </div>
+            <% (group.weekdays || []).forEach(d => { %>
+              <div class="group-view-regular-item">
+                <%= (["Yak", "Du", "Se", "Ch", "Pa", "Ju", "Sha"][d - 1] || "") %> <%= group.time_start || "" %> - <%= group.time_end || "" %>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const weekdays = <%- JSON.stringify(group.weekdays || []) %>;
+        const timeStart = "<%= group.time_start || '' %>";
+        const calendar = document.getElementById("groupViewCalendar");
+        const weekdayLabel = (d) => ["Yak", "Du", "Se", "Ch", "Pa", "Ju", "Sha"][d] || "";
+        if (calendar) {
+          const today = new Date();
+          for (let i = 0; i < 28; i++) {
+            const dt = new Date(today);
+            dt.setDate(today.getDate() + i);
+            const wd = dt.getDay();
+            const isLesson = Array.isArray(weekdays) && weekdays.includes(wd === 0 ? 7 : wd);
+            const tile = document.createElement("div");
+            tile.className = `group-view-day ${isLesson ? "is-lesson" : ""}`;
+            tile.innerHTML = `
+              <div class="group-view-day-top">${weekdayLabel(wd)}</div>
+              <div class="group-view-day-date">${String(dt.getDate()).padStart(2, "0")}.${String(dt.getMonth() + 1).padStart(2, "0")}</div>
+              <div class="group-view-day-time">${isLesson ? (timeStart || "") : ""}</div>
+            `;
+            calendar.appendChild(tile);
+          }
+        }
+
+        const copyBtn = document.querySelector("[data-group-copy]");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            await fetch("/admin/groups/copy/<%= group.id %>", { method: "POST" });
+            window.location.href = "/admin/groups";
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

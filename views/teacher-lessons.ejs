@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ustoz - Darslar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO TEACHER</div>
+      <div class="top-actions">
+        <a href="/teacher" class="link"><i class="ri-dashboard-line icon"></i>Bosh sahifa</a>
+        <a href="/teacher/journal" class="link"><i class="ri-book-open-line icon"></i>Jurnal</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-calendar-schedule-line icon"></i>Darslar</h1>
+      <p class="muted">Darslarni faqat admin qo'shadi yoki tahrirlaydi.</p>
+
+      <h2><i class="ri-table-line icon"></i>Jadval</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Sana</th>
+            <th>Vaqt</th>
+            <th>Fan</th>
+            <th>Guruh</th>
+            <th>Xona</th>
+            <th>Nomi</th>
+            <th>Yo'qlama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (lessons.length === 0) { %>
+            <tr><td colspan="7">Hozircha dars yo'q</td></tr>
+          <% } %>
+          <% lessons.forEach(l => { %>
+            <tr>
+              <td><%= l.lesson_date || (dayNames[l.day_of_week] || "-") %></td>
+              <td><%= l.time_start %> - <%= l.time_end %></td>
+              <td><%= l.subject %></td>
+              <td><%= l.group_name || "-" %></td>
+              <td><%= l.location_name || "-" %></td>
+              <td><%= l.title %></td>
+              <td>
+                <a class="link" href="/teacher/journal/<%= l.id %><%= l.link_date ? `?date=${l.link_date}` : '' %>">
+                  <i class="ri-book-open-line icon"></i>Jurnal
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </main>
+
+  </body>
+</html>

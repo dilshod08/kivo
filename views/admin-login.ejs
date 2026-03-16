@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body class="page-login">
+    <header class="login-topbar">
+      <div class="login-brand">
+        <div class="mark">K</div>
+        KIVO
+      </div>
+      <button class="login-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+        <i class="ri-menu-line icon"></i>
+      </button>
+      <nav class="login-nav">
+        <a href="#tashkilot">Tashkilot</a>
+        <a href="#imkoniyatlar">Imkoniyatlar</a>
+        <a href="#hamkorlar">Hamkorlarga</a>
+        <a href="#yordam">Yordam</a>
+      </nav>
+      <div class="login-actions">
+        <button type="button" class="lang-chip">O'zbek <i class="ri-arrow-down-s-line icon"></i></button>
+        <a href="/admin/login" class="btn ghost">Kirish</a>
+        <a href="#" class="btn outline">Tashkilotni ulash</a>
+      </div>
+    </header>
+
+    <main class="login-shell">
+      <!-- Decorative Background Element -->
+      <div style="position: absolute; top: 0; right: -5%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(227,179,65,0.1) 0%, transparent 70%); filter: blur(40px); z-index: -1;"></div>
+
+      <div class="login-panel">
+        <div class="login-panel-header">
+          <h1>Admin kirish</h1>
+          <a href="#">Tizimda ro'yxatdan o'tmaganmisiz?</a>
+        </div>
+        <div class="login-panel-body">
+          <div>
+            <% if (error) { %>
+              <div class="alert"><i class="ri-error-warning-line icon"></i> <%= error %></div>
+            <% } %>
+            <form method="post" action="/admin/login" class="form">
+              <label>E-mail</label>
+              <input type="email" name="email" placeholder="Admin e-mailingizni kiriting" required />
+              
+              <label>Parol</label>
+              <div class="input-with-icon">
+                <input type="password" name="password" id="adminPassword" placeholder="Parolingizni kiriting" required />
+                <button type="button" class="icon-btn" data-toggle="adminPassword">
+                  <i class="ri-eye-line icon"></i>
+                </button>
+              </div>
+              <button type="submit" class="btn" style="margin-top: 10px;"><i class="ri-shield-user-line icon"></i> Kirish</button>
+            </form>
+          </div>
+          <div class="login-side" style="display: flex; align-items: center; justify-content: center;">
+            <div style="width: 100%; height: 100%; min-height: 200px; border-radius: 16px; background: linear-gradient(135deg, rgba(88,101,242,0.05), rgba(227,179,65,0.1)); border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; position: relative;">
+               <i class="ri-shield-star-line" style="font-size: 80px; color: rgba(227,179,65,0.3);"></i>
+            </div>
+          </div>
+        </div>
+        <div class="login-footer">
+          <i class="ri-question-line icon"></i>
+          Login yoki parolni unutdingizmi?
+          <a href="#" class="link">Loginni tiklash</a>
+        </div>
+      </div>
+      <div class="login-link-row">
+        <a href="/login" class="btn ghost"><i class="ri-user-3-line icon"></i> Oddiy foydalanuvchi</a>
+      </div>
+    </main>
+
+    <section id="tashkilot" class="login-section"></section>
+    <section id="imkoniyatlar" class="login-section"></section>
+    <section id="hamkorlar" class="login-section"></section>
+    <section id="yordam" class="login-section"></section>
+
+    <script>
+      (function () {
+        const topbar = document.querySelector(".login-topbar");
+        const toggle = document.querySelector(".login-menu-toggle");
+        if (topbar && toggle) {
+          toggle.addEventListener("click", () => {
+            topbar.classList.toggle("login-topbar--open");
+          });
+          window.addEventListener("scroll", () => {
+            if (topbar.classList.contains("login-topbar--open")) {
+              topbar.classList.remove("login-topbar--open");
+            }
+          });
+        }
+      })();
+
+      document.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-toggle");
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          input.type = input.type === "password" ? "text" : "password";
+        });
+      });
+    </script>
+  </body>
+</html>

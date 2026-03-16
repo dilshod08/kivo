@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar quiz-bar">
+      <div class="logo">KIVO REPORT</div>
+      <button class="topbar-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+        <i class="ri-menu-line icon"></i>
+      </button>
+      <% if (expiresAt && !locked) { %>
+        <div class="timer-pill timer-mobile" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 8px 16px; border-radius: 99px; font-weight: 600; align-items: center; gap: 8px; font-size: 14px;">
+          <i class="ri-timer-line"></i> <span class="timeDisplay">--:--</span>
+        </div>
+      <% } %>
+      <div class="top-actions">
+        <a href="/quiz?restart=1" class="link"><i class="ri-refresh-line icon"></i>Qayta boshlash</a>
+        <a href="/comments" class="link"><i class="ri-chat-1-line icon"></i>Sharhlar</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+        <% if (question) { %>
+          <div class="nav-controls">
+            <a class="nav-btn <%= index <= 1 ? 'disabled' : '' %>" href="<%= index <= 1 ? '#' : '/quiz?q=' + (index - 1) %>"><i class="ri-arrow-left-line icon"></i></a>
+            <div class="nav-count">№ <%= index %></div>
+            <a class="nav-btn <%= index >= total ? 'disabled' : '' %>" href="<%= index >= total ? '#' : '/quiz?q=' + (index + 1) %>"><i class="ri-arrow-right-line icon"></i></a>
+          </div>
+        <% } %>
+        <% if (expiresAt && !locked) { %>
+          <div class="timer-pill" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 8px 16px; border-radius: 99px; font-weight: 600; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+            <i class="ri-timer-line"></i> <span class="timeDisplay">--:--</span>
+          </div>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="quiz">
+      <section class="question card" style="border-radius: 24px; padding: 40px; margin-right: 20px;">
+        <% if (!question) { %>
+          <h1>Savollar topilmadi</h1>
+        <% } else { %>
+          <div class="progress" style="margin-bottom: 24px;">
+            <div class="progress-bar" <%- `style="width: ${Math.round((progress / total) * 100)}%;"` %>></div>
+          </div>
+          <span class="muted" style="font-size: 14px; font-weight: 600; text-transform: uppercase;">Savol <%= index %> / <%= total %></span>
+          <h1 style="font-size: 28px; line-height: 1.4; margin: 16px 0 32px;"><%= question.question %></h1>
+          
+          <form method="post" action="/quiz/answer" class="answers" id="quizForm">
+            <input type="hidden" name="question_id" value="<%= question.id %>" />
+            <input type="hidden" name="current_index" value="<%= index %>" />
+
+            <% options.forEach(opt => { %>
+              <% 
+                const isSelected = selectedOptions.includes(opt.id);
+                const isCorrect = correctOptionId && opt.id === correctOptionId;
+                const klass = locked
+                  ? (isCorrect ? 'correct' : (isSelected ? 'wrong' : ''))
+                  : (isSelected ? 'selected' : '');
+              %>
+              <label class="answer <%= klass %>">
+                <input type="radio" name="selected_option" value="<%= opt.id %>" <%= isSelected ? 'checked' : '' %> <%= locked ? 'disabled' : '' %> />
+                <span><%= opt.text %></span>
+              </label>
+            <% }) %>
+
+            <div style="margin-top: 32px;">
+              <% if (!locked) { %>
+                <button type="submit" class="btn"><i class="ri-check-line icon"></i>Javobni tasdiqlash</button>
+              <% } else { %>
+                <% if (index < total) { %>
+                  <a class="btn" href="/quiz?q=<%= index + 1 %>">Keyingi savol <i class="ri-arrow-right-line icon" style="margin-left: 8px; margin-right: 0;"></i></a>
+                <% } else { %>
+                  <a class="btn" href="/quiz/result" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);"><i class="ri-award-line icon"></i>Natijani ko'rish</a>
+                <% } %>
+              <% } %>
+            </div>
+          </form>
+        <% } %>
+      </section>
+
+      <section class="image">
+        <div class="image-card" style="height: 100%; border-radius: 24px; overflow: hidden;">
+          <img src="<%= (question && question.image_url) ? question.image_url : '/logo.svg' %>" alt="Rasm" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;" />
+        </div>
+      </section>
+    </main>
+
+    <% if (total > 0) { %>
+      <nav class="pager">
+        <% for (let i = 1; i <= total; i++) { %>
+          <% const status = (pagerStatus && typeof pagerStatus[i] !== 'undefined') ? pagerStatus[i] : null; %>
+          <a class="page <%= i == index ? 'active' : '' %> <%= status === 1 ? 'correct' : (status === 0 ? 'wrong' : '') %>" href="/quiz?q=<%= i %>"><%= i %></a>
+        <% } %>
+      </nav>
+    <% } %>
+
+    <script id="quiz-config"
+      data-locked="<%= locked ? 'true' : 'false' %>"
+      data-has-question="<%= question ? 'true' : 'false' %>"
+      data-auto-next="<%= autoNext ? 'true' : 'false' %>"
+      data-index="<%= index || 0 %>"
+      data-total="<%= total || 0 %>"
+      data-expires-at="<%= expiresAt || '' %>">
+    </script>
+    <script>
+      (function () {
+        const config = document.getElementById("quiz-config").dataset;
+        const hasQuestion = config.hasQuestion === 'true';
+        const isLocked = config.locked === 'true';
+        const isAutoNext = config.autoNext === 'true';
+        const currentIndex = parseInt(config.index, 10);
+        const totalQs = parseInt(config.total, 10);
+        const expiresAt = config.expiresAt;
+
+        if (hasQuestion && isLocked && isAutoNext) {
+          const nextUrl = currentIndex >= totalQs ? "/quiz/result" : "/quiz?q=" + (currentIndex + 1);
+          setTimeout(function() {
+            window.location.href = nextUrl;
+          }, 1200);
+        }
+
+        if (expiresAt && !isLocked) {
+          const targetTime = new Date(expiresAt).getTime();
+          const displays = document.querySelectorAll('.timeDisplay');
+          const timerPills = document.querySelectorAll('.timer-pill');
+          const timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetTime - now;
+
+            if (distance <= 0) {
+              clearInterval(timerInterval);
+              displays.forEach((d) => { d.innerText = "00:00"; });
+              const form = document.createElement("form");
+              form.method = "POST";
+              form.action = "/quiz/timeout";
+              document.body.appendChild(form);
+              form.submit();
+              return;
+            }
+
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            const text = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            displays.forEach((d) => { d.innerText = text; });
+            
+            if (distance < 60000) {
+              timerPills.forEach((pill) => {
+                pill.style.background = 'rgba(239, 68, 68, 0.2)';
+                pill.style.animation = 'pulse 1s infinite alternate';
+              });
+            }
+          }, 1000);
+          
+          if (!document.getElementById('timerStyles')) {
+             const style = document.createElement('style');
+             style.id = 'timerStyles';
+             style.innerHTML = '@keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }';
+             document.head.appendChild(style);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

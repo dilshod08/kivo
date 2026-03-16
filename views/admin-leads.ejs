@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Lidlar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "leads" }) %>
+
+    <main class="admin">
+      <div class="lead-toolbar">
+        <div class="lead-toolbar-left">
+          <select class="lead-select">
+            <option>ASOSIY</option>
+            <option>Ikkinchi bo'lim</option>
+          </select>
+          <button class="lead-icon-btn" type="button"><i class="ri-menu-line"></i></button>
+        </div>
+        <div class="lead-toolbar-actions">
+          <button class="groups-btn primary" type="button" data-open-modal="leadModal"><i class="ri-add-line icon"></i>Qo'shish</button>
+          <button class="groups-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+          <button class="groups-btn" type="button"><i class="ri-send-plane-2-line icon"></i>Tarqatma</button>
+          <button class="groups-btn" type="button"><i class="ri-file-chart-line icon"></i>Hisobot</button>
+          <button class="groups-btn" type="button"><i class="ri-more-2-line icon"></i>Boshqa</button>
+        </div>
+        <div class="lead-toolbar-right">
+          <button class="groups-btn ghost" type="button"><i class="ri-filter-3-line icon"></i>Filtr</button>
+        </div>
+      </div>
+
+      <div class="lead-tabs">
+        <button class="groups-tab active" type="button" data-tab="active">Joriy</button>
+        <button class="groups-tab" type="button" data-tab="mine">Men javobgarman</button>
+        <button class="groups-tab" type="button" data-tab="archived">Arxiv (rad etish)</button>
+      </div>
+
+      <div class="lead-meta">
+        <div>Ko'rsatilmoqda 4 ta bosqich. <a href="#">Maydonlarni sozlash</a>. Saralash: <a href="#">Qo'lda</a></div>
+      </div>
+
+      <div class="lead-board" id="leadBoard" data-panel="active">
+        <% stages.forEach(stage => { %>
+          <div class="lead-column" data-stage="<%= stage.key %>">
+            <div class="lead-column-header">
+              <span class="lead-title"><%= stage.label %></span>
+              <span class="lead-count"><%= (map[stage.key] || []).length %></span>
+            </div>
+            <div class="lead-column-body" data-drop-zone="<%= stage.key %>">
+              <% if (!map[stage.key] || map[stage.key].length === 0) { %>
+                <div class="lead-empty">Lidlar yo'q</div>
+              <% } %>
+              <% (map[stage.key] || []).forEach(item => { %>
+                <div class="lead-card" draggable="true" data-lead-id="<%= item.id %>" data-stage="<%= stage.key %>">
+                  <div class="lead-card-actions">
+                    <button class="lead-action" data-action="delete" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                    <button class="lead-action" data-action="convert" title="Mijoz qilish"><i class="ri-user-add-line"></i></button>
+                    <button class="lead-action" data-action="next" title="Keyingi bosqichga"><i class="ri-arrow-right-up-line"></i></button>
+                  </div>
+                  <div class="lead-card-head">
+                    <div class="lead-name"><%= item.full_name %> <span>(<%= item.age || "-" %> yosh)</span></div>
+                    <div class="lead-date"><%= item.trial_date ? item.trial_date.split("-").reverse().join(".") : "" %></div>
+                  </div>
+                  <div class="lead-subject"><%= item.subject || "-" %></div>
+                  <div class="lead-status"><%= item.status || "" %></div>
+                  <% if (item.trial_time) { %>
+                    <div class="lead-status"><%= item.trial_date ? item.trial_date.split("-").reverse().join(".") : "" %> <%= item.trial_time %></div>
+                  <% } %>
+                  <% if (item.notes) { %>
+                    <div class="lead-note"><%= item.notes %></div>
+                  <% } %>
+                  <div class="lead-meta-row"><i class="ri-phone-line"></i> <%= item.phone || "-" %></div>
+                  <div class="lead-meta-row"><i class="ri-user-3-line"></i> <%= item.assigned_to || "Biriktirilmagan" %></div>
+                  <div class="lead-footer">
+                    <i class="ri-chat-1-line"></i> <span>0</span>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="lead-board" data-panel="archived" style="display:none;">
+        <% stages.forEach(stage => { %>
+          <div class="lead-column" data-stage="<%= stage.key %>">
+            <div class="lead-column-header">
+              <span class="lead-title"><%= stage.label %></span>
+              <span class="lead-count"><%= (archivedMap[stage.key] || []).length %></span>
+            </div>
+            <div class="lead-column-body">
+              <% if (!archivedMap[stage.key] || archivedMap[stage.key].length === 0) { %>
+                <div class="lead-empty">Lidlar yo'q</div>
+              <% } %>
+              <% (archivedMap[stage.key] || []).forEach(item => { %>
+                <div class="lead-card" data-lead-id="<%= item.id %>">
+                  <div class="lead-card-actions">
+                    <button class="lead-action" data-action="restore" title="Qayta faollashtirish"><i class="ri-refresh-line"></i></button>
+                    <button class="lead-action" data-action="hard-delete" title="Butunlay o'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                  </div>
+                  <div class="lead-card-head">
+                    <div class="lead-name"><%= item.full_name %> <span>(<%= item.age || "-" %> yosh)</span></div>
+                    <div class="lead-date"><%= item.trial_date ? item.trial_date.split("-").reverse().join(".") : "" %></div>
+                  </div>
+                  <div class="lead-subject"><%= item.subject || "-" %></div>
+                  <div class="lead-status"><%= item.status || "" %></div>
+                  <div class="lead-meta-row"><i class="ri-phone-line"></i> <%= item.phone || "-" %></div>
+                  <div class="lead-meta-row"><i class="ri-user-3-line"></i> <%= item.assigned_to || "Biriktirilmagan" %></div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </main>
+
+    <div class="modal" id="leadModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title">Lid qo'shish — Ko'rib chiqilmagan</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/leads/new" class="modal-body modal-grid">
+          <label>FIO *</label>
+          <input type="text" name="full_name" placeholder="Masalan, Vanya Ivanov" required />
+
+          <label>Tug'ilgan sana *</label>
+          <input type="date" name="birth_date" required />
+
+          <label>Jinsi</label>
+          <div class="gender-switch">
+            <label><input type="radio" name="gender" value="M" checked /> Erkak</label>
+            <label><input type="radio" name="gender" value="F" /> Ayol</label>
+          </div>
+
+          <label>Telefon *</label>
+          <input type="text" name="phone" placeholder="+998-90-000-0000" required />
+
+          <label>Manba *</label>
+          <select name="source" required>
+            <option value="">Tanlang</option>
+            <option>Instagram</option>
+            <option>Telegram</option>
+            <option>Sayt</option>
+            <option>Telefon</option>
+            <option>Tavsiyanoma</option>
+          </select>
+
+          <label>Fan</label>
+          <input type="text" name="subject" placeholder="Masalan, Ingliz tili" />
+
+          <label>Mas'ul pedagog</label>
+          <input type="text" name="assigned_to" placeholder="Masalan, Raxmonova Farida" />
+
+          <label>Izoh *</label>
+          <textarea name="notes" rows="3" placeholder="Lid haqida qisqa izoh" required></textarea>
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const openButtons = document.querySelectorAll("[data-open-modal]");
+        const closeButtons = document.querySelectorAll("[data-close-modal]");
+        openButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-modal");
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add("open");
+          });
+        });
+        closeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modal = btn.closest(".modal");
+            if (modal) modal.classList.remove("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("modal")) {
+            e.target.classList.remove("open");
+          }
+        });
+
+        const stages = <%- JSON.stringify(stages.map(s => s.key)) %>;
+        const board = document.getElementById("leadBoard");
+        if (board) {
+          board.addEventListener("dragstart", (e) => {
+            const card = e.target.closest(".lead-card");
+            if (!card) return;
+            e.dataTransfer.setData("text/plain", card.dataset.leadId);
+          });
+
+          board.addEventListener("dragover", (e) => {
+            if (e.target.closest("[data-drop-zone]")) {
+              e.preventDefault();
+            }
+          });
+
+          board.addEventListener("drop", async (e) => {
+            const zone = e.target.closest("[data-drop-zone]");
+            if (!zone) return;
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text/plain");
+            const stage = zone.getAttribute("data-drop-zone");
+            const card = board.querySelector(`.lead-card[data-lead-id="${id}"]`);
+            if (!card) return;
+            await fetch("/admin/leads/move", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id, stage })
+            });
+            zone.appendChild(card);
+          });
+
+          board.addEventListener("click", async (e) => {
+            const btn = e.target.closest(".lead-action");
+            if (!btn) return;
+            const card = btn.closest(".lead-card");
+            if (!card) return;
+            const id = card.dataset.leadId;
+            const action = btn.dataset.action;
+
+            if (action === "delete") {
+              await fetch("/admin/leads/delete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id })
+              });
+              card.remove();
+            }
+
+            if (action === "convert") {
+              await fetch("/admin/leads/convert", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id })
+              });
+              card.remove();
+            }
+
+            if (action === "next") {
+              const current = card.dataset.stage;
+              const idx = stages.indexOf(current);
+              const next = idx >= 0 && idx < stages.length - 1 ? stages[idx + 1] : current;
+              if (next === current) return;
+              await fetch("/admin/leads/move", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, stage: next })
+              });
+              const zone = board.querySelector(`[data-drop-zone="${next}"]`);
+              if (zone) zone.appendChild(card);
+              card.dataset.stage = next;
+            }
+          });
+        }
+
+        const tabs = document.querySelectorAll(".lead-tabs .groups-tab");
+        const panels = document.querySelectorAll("[data-panel]");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("data-tab");
+            tabs.forEach((t) => t.classList.remove("active"));
+            tab.classList.add("active");
+            panels.forEach((panel) => {
+              panel.style.display =
+                panel.getAttribute("data-panel") === target ? "" : "none";
+            });
+          });
+        });
+
+        document.addEventListener("click", async (e) => {
+          const btn = e.target.closest(".lead-action");
+          if (!btn) return;
+          const card = btn.closest(".lead-card");
+          if (!card) return;
+          const id = card.dataset.leadId;
+          const action = btn.dataset.action;
+          if (action === "restore") {
+            await fetch("/admin/leads/restore", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id })
+            });
+            card.remove();
+          }
+          if (action === "hard-delete") {
+            await fetch("/admin/leads/hard-delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id })
+            });
+            card.remove();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

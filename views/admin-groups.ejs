@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Guruhlar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      activePage: "groups"
+    }) %>
+
+    <main class="admin">
+      <div class="groups-toolbar">
+        <div class="groups-actions">
+          <button class="groups-btn primary" type="button" data-open-modal="groupModal"><i class="ri-add-line icon"></i>Qo'shish</button>
+          <button class="groups-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+          <button class="groups-btn" type="button"><i class="ri-file-chart-line icon"></i>Hisobot</button>
+          <button class="groups-btn" type="button"><i class="ri-more-2-line icon"></i>Boshqa</button>
+        </div>
+        <div class="groups-filter">
+          <button class="groups-btn ghost" type="button"><i class="ri-filter-3-line icon"></i>Filtr</button>
+        </div>
+      </div>
+
+      <div class="groups-tabs">
+        <button class="groups-tab active" type="button" data-tab="active">Joriy</button>
+        <button class="groups-tab" type="button" data-tab="archived">Arxiv</button>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <div class="groups-panel" data-panel="active">
+        <div class="teachers-meta">
+          <div>Ko'rsatilmoqda 1 - <%= (groups || []).length %>. Bazada jami: <%= (groups || []).length %>.</div>
+          <div class="teachers-meta-links">
+            <a href="#">Maydonlarni sozlash</a>
+            <a href="#">Paginatsiya 20 qator</a>
+          </div>
+        </div>
+
+        <div class="crm-table groups-table">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" /></th>
+                <th>Nomi</th>
+                <th>Mas'ul pedagog</th>
+                <th>Mijozlar</th>
+                <th>Jadval</th>
+                <th class="col-actions">Amal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (groups.length === 0) { %>
+                <tr><td colspan="6">Hozircha guruh yo'q</td></tr>
+              <% } %>
+              <% groups.forEach(g => { %>
+                <tr>
+                  <td><input type="checkbox" /></td>
+                  <td>
+                    <a class="link group-name" href="/admin/groups/view/<%= g.id %>"><%= g.name %></a>
+                    <div class="group-time"><%= g.time_start && g.time_end ? (g.time_start + " - " + g.time_end) : "-" %></div>
+                  </td>
+                  <td><%= g.teacher || "-" %></td>
+                  <td><%= g.student_count || 0 %> / 30</td>
+                  <td>
+                    <div class="schedule-chips">
+                      <span>DU 14:00</span>
+                      <span>SE 14:00</span>
+                      <span>CH 14:00</span>
+                    </div>
+                  </td>
+                  <td class="col-actions">
+                    <button class="icon-btn" type="button" data-edit-group="<%= g.id %>" title="Tahrirlash"><i class="ri-pencil-line"></i></button>
+                    <a class="icon-btn" href="/admin/groups/assign/<%= g.id %>" title="O'quvchilar"><i class="ri-user-add-line"></i></a>
+                    <form method="post" action="/admin/groups/archive/<%= g.id %>" class="inline">
+                      <button class="icon-btn danger" type="submit" title="Arxivga"><i class="ri-archive-line"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="groups-panel" data-panel="archived" style="display:none;">
+        <div class="teachers-meta">
+          <div>Ko'rsatilmoqda 1 - <%= (archivedGroups || []).length %>. Bazada jami: <%= (archivedGroups || []).length %>.</div>
+          <div class="teachers-meta-links">
+            <a href="#">Maydonlarni sozlash</a>
+            <a href="#">Paginatsiya 20 qator</a>
+          </div>
+        </div>
+
+        <div class="crm-table groups-table">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" /></th>
+                <th>Nomi</th>
+                <th>Mas'ul pedagog</th>
+                <th>Mijozlar</th>
+                <th>Jadval</th>
+                <th class="col-actions">Amal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!archivedGroups || archivedGroups.length === 0) { %>
+                <tr><td colspan="6">Arxivda guruh yo'q</td></tr>
+              <% } %>
+              <% (archivedGroups || []).forEach(g => { %>
+                <tr>
+                  <td><input type="checkbox" /></td>
+                  <td>
+                    <div class="group-name"><%= g.name %></div>
+                    <div class="group-time"><%= g.time_start && g.time_end ? (g.time_start + " - " + g.time_end) : "-" %></div>
+                  </td>
+                  <td><%= g.teacher || "-" %></td>
+                  <td><%= g.student_count || 0 %> / 30</td>
+                  <td>
+                    <div class="schedule-chips">
+                      <span>DU 14:00</span>
+                      <span>SE 14:00</span>
+                      <span>CH 14:00</span>
+                    </div>
+                  </td>
+                  <td class="col-actions">
+                    <form method="post" action="/admin/groups/restore/<%= g.id %>" class="inline">
+                      <button class="icon-btn" type="submit" title="Faollashtirish"><i class="ri-refresh-line"></i></button>
+                    </form>
+                    <form method="post" action="/admin/groups/hard-delete/<%= g.id %>" class="inline">
+                      <button class="icon-btn danger" type="submit" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal" id="groupModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title">Guruh qo'shish</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/groups/new" class="modal-body modal-grid">
+          <label>Nom</label>
+          <input type="text" name="name" placeholder="Masalan, Guruh 1" required />
+
+          <label>O'qish davri</label>
+          <div class="date-range">
+            <label class="mini-check"><input type="checkbox" checked /> dan</label>
+            <input type="date" name="start_date" required />
+            <label class="mini-check"><input type="checkbox" /> gacha</label>
+            <input type="date" name="end_date" />
+          </div>
+
+          <label>Hafta kunlari</label>
+          <div class="weekdays">
+            <label class="check"><input type="checkbox" name="weekdays" value="1" /> Du</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="2" /> Se</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="3" /> Ch</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="4" /> Pa</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="5" /> Ju</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="6" /> Sha</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="7" /> Yak</label>
+          </div>
+
+          <label>Dars vaqti</label>
+          <div class="time-range">
+            <input type="time" name="time_start" required />
+            <span>-</span>
+            <input type="time" name="time_end" required />
+          </div>
+
+          <label>Mas'ul pedagog</label>
+          <select name="teacher_id" required>
+            <option value="">Tanlang</option>
+            <% (teachers || []).forEach(t => { %>
+              <option value="<%= t.id %>"><%= t.username %></option>
+            <% }) %>
+          </select>
+
+          <label>Xona</label>
+          <select name="location_id">
+            <option value="">Tanlang</option>
+            <% (locations || []).forEach(loc => { %>
+              <option value="<%= loc.id %>"><%= loc.name %></option>
+            <% }) %>
+          </select>
+
+          <label>Fan</label>
+          <select name="subject_id" required>
+            <option value="">Tanlang</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="editGroupModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title">Guruhni tahrirlash</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/groups/edit/0" class="modal-body modal-grid" id="editGroupForm">
+          <label>Nom</label>
+          <input type="text" name="name" id="editGroupName" required />
+
+          <label>O'qish davri</label>
+          <div class="date-range">
+            <label class="mini-check"><input type="checkbox" checked /> dan</label>
+            <input type="date" name="start_date" id="editStartDate" required />
+            <label class="mini-check"><input type="checkbox" /> gacha</label>
+            <input type="date" name="end_date" id="editEndDate" />
+          </div>
+
+          <label>Hafta kunlari</label>
+          <div class="weekdays" id="editWeekdays">
+            <label class="check"><input type="checkbox" name="weekdays" value="1" /> Du</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="2" /> Se</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="3" /> Ch</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="4" /> Pa</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="5" /> Ju</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="6" /> Sha</label>
+            <label class="check"><input type="checkbox" name="weekdays" value="7" /> Yak</label>
+          </div>
+
+          <label>Dars vaqti</label>
+          <div class="time-range">
+            <input type="time" name="time_start" id="editTimeStart" required />
+            <span>-</span>
+            <input type="time" name="time_end" id="editTimeEnd" required />
+          </div>
+
+          <label>Mas'ul pedagog</label>
+          <select name="teacher_id" id="editTeacher" required>
+            <option value="">Tanlang</option>
+            <% (teachers || []).forEach(t => { %>
+              <option value="<%= t.id %>"><%= t.username %></option>
+            <% }) %>
+          </select>
+
+          <label>Xona</label>
+          <select name="location_id" id="editLocation">
+            <option value="">Tanlang</option>
+            <% (locations || []).forEach(loc => { %>
+              <option value="<%= loc.id %>"><%= loc.name %></option>
+            <% }) %>
+          </select>
+
+          <label>Fan</label>
+          <select name="subject_id" id="editSubject" required>
+            <option value="">Tanlang</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const openButtons = document.querySelectorAll("[data-open-modal]");
+        const closeButtons = document.querySelectorAll("[data-close-modal]");
+        const editButtons = document.querySelectorAll("[data-edit-group]");
+        const editModal = document.getElementById("editGroupModal");
+        const editForm = document.getElementById("editGroupForm");
+
+        const openEditModal = async (id) => {
+          if (!id || !editModal) return;
+          const res = await fetch(`/admin/groups/details/${id}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          editForm.action = `/admin/groups/edit/${id}`;
+          document.getElementById("editGroupName").value = data.name || "";
+          document.getElementById("editStartDate").value = data.start_date || "";
+          document.getElementById("editEndDate").value = data.end_date || "";
+          document.getElementById("editTimeStart").value = data.time_start || "";
+          document.getElementById("editTimeEnd").value = data.time_end || "";
+          document.getElementById("editTeacher").value = data.teacher_id || "";
+          document.getElementById("editSubject").value = data.subject_id || "";
+          document.getElementById("editLocation").value = data.location_id || "";
+          document.querySelectorAll("#editWeekdays input[type='checkbox']").forEach((cb) => {
+            cb.checked = Array.isArray(data.weekdays) && data.weekdays.includes(parseInt(cb.value, 10));
+          });
+          editModal.classList.add("open");
+        };
+
+        openButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-modal");
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add("open");
+          });
+        });
+        editButtons.forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-edit-group");
+            openEditModal(id);
+          });
+        });
+        closeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modal = btn.closest(".modal");
+            if (modal) modal.classList.remove("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("modal")) {
+            e.target.classList.remove("open");
+          }
+        });
+
+        const tabs = document.querySelectorAll(".groups-tab");
+        const panels = document.querySelectorAll(".groups-panel");
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("data-tab");
+            tabs.forEach((t) => t.classList.remove("active"));
+            tab.classList.add("active");
+            panels.forEach((panel) => {
+              panel.style.display =
+                panel.getAttribute("data-panel") === target ? "" : "none";
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

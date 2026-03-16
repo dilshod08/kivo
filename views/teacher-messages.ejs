@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ustoz - Yangi xabarlar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO TEACHER</div>
+      <div class="top-actions">
+        <a href="/teacher/journal" class="link"><i class="ri-arrow-left-line icon"></i>Orqaga</a>
+        <a href="/teacher/lessons" class="link"><i class="ri-calendar-schedule-line icon"></i>Darslar</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-chat-3-line icon"></i>Yangi xabarlar</h1>
+
+      <% if (!messages || messages.length === 0) { %>
+        <p class="muted">Hozircha xabarlar yo'q.</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th>O'quvchi</th>
+              <th>Izoh</th>
+              <th>Dars</th>
+              <th>Guruh</th>
+              <th>Chat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% messages.forEach(m => { %>
+              <tr>
+                <td><%= m.lesson_date %></td>
+                <td><%= m.student_name || "-" %></td>
+                <td><%= m.comment %></td>
+                <td><%= m.lesson_title %> (<%= m.subject || "-" %>)</td>
+                <td><%= m.group_name || "-" %></td>
+                <td>
+                  <a class="link" href="/teacher/lesson/<%= m.lesson_id %>?date=<%= m.lesson_date %>&student_id=<%= m.student_id %>">
+                    <i class="ri-chat-3-line icon"></i>Javob berish
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </main>
+  </body>
+</html>

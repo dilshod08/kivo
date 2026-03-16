@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Natija - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="logo">KIVO</div>
+      <div class="top-actions">
+        <a href="/quiz?restart=1" class="link"><i class="ri-refresh-line icon"></i>Qayta boshlash</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="result">
+      <section class="card" style="border-radius: 24px; padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%;">
+        <h1 style="margin-bottom: 24px;"><i class="ri-award-line icon" style="font-size: 32px; color: var(--primary);"></i> Natijangiz</h1>
+        <div class="score">
+          <div class="score-value"><%= session.score %> / <%= session.total %></div>
+          <div class="score-sub"><%= percent %>%</div>
+        </div>
+        <p class="muted" style="font-size: 16px; margin: 24px 0;">
+        </p>
+        <a class="btn" href="/quiz?restart=1" style="margin-top: auto;"><i class="ri-repeat-line icon"></i> Qayta test ishlash</a>
+      </section>
+
+      <section class="card" style="border-radius: 24px; padding: 40px; overflow-y: auto; max-height: 80vh;">
+        <h2 style="position: sticky; top: -40px; background: rgba(18, 22, 32, 0.85); padding: 20px 0; margin-top: -20px; z-index: 10; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-strong);"><i class="ri-error-warning-line icon" style="color: #ed4245;"></i> Xatolar ro'yxati</h2>
+        <% if (wrongAnswers.length === 0) { %>
+          <div class="empty-state">
+            <i class="ri-shield-check-line icon" style="color: #10b981; font-size: 64px;"></i>
+            <p style="color: #10b981; font-size: 20px; font-weight: 700; margin-top: 16px;">Xatolar yo'q. Ajoyib natija!</p>
+          </div>
+        <% } else { %>
+          <ul class="wrong-list" style="margin-top: 24px;">
+            <% wrongAnswers.forEach(item => { %>
+              <li>
+                <div class="q"><%= item.question %></div>
+                <div class="meta">To'g'ri javob: <strong style="color: #10b981;"><%= item.correct.join(", ") %></strong> &nbsp;|&nbsp; Siz tanladingiz: <strong style="color: #ed4245;"><%= item.selected.join(", ") %></strong></div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+    </main>
+  </body>
+</html>

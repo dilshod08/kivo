@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Guruh jadvali</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <% if (isAdmin) { %>
+      <%- include("partials/admin-topbar", {
+        backUrl: homeUrl,
+        activePage: "lessons"
+      }) %>
+    <% } else { %>
+      <header class="topbar admin-bar">
+        <div class="logo">KIVO</div>
+        <div class="top-actions">
+          <a href="<%= homeUrl %>" class="link"><i class="ri-arrow-left-line icon"></i><%= homeLabel %></a>
+        </div>
+      </header>
+    <% } %>
+
+    <main class="admin">
+      <div class="calendar-toolbar">
+        <div class="calendar-left">
+          <a class="cal-btn" href="?date=<%= prevDate %>&view=<%= view %><% if (selectedSubjectId) { %>&subject_id=<%= selectedSubjectId %><% } %><% if (selectedTeacherId) { %>&teacher_id=<%= selectedTeacherId %><% } %>"><i class="ri-arrow-left-s-line"></i></a>
+          <a class="cal-btn" href="?date=<%= nextDate %>&view=<%= view %><% if (selectedSubjectId) { %>&subject_id=<%= selectedSubjectId %><% } %><% if (selectedTeacherId) { %>&teacher_id=<%= selectedTeacherId %><% } %>"><i class="ri-arrow-right-s-line"></i></a>
+          <a class="cal-btn ghost" href="?date=<%= new Date().toISOString().slice(0,10) %>&view=<%= view %>">Bugun</a>
+        </div>
+        <div class="calendar-center">
+          <div class="calendar-title"><%= group.name %> dars jadvali</div>
+          <div class="calendar-subtitle"><%= view === "month" ? "Oylik" : (view === "day" ? "Kunlik" : "Haftalik") %> ko'rinish</div>
+        </div>
+        <div class="calendar-right">
+          <div class="cal-range">
+            <a class="cal-range-btn <%= view === "month" ? "active" : "" %>" href="?date=<%= dateStr %>&view=month">Oy</a>
+            <a class="cal-range-btn <%= view === "week" ? "active" : "" %>" href="?date=<%= dateStr %>&view=week">Hafta</a>
+            <a class="cal-range-btn <%= view === "day" ? "active" : "" %>" href="?date=<%= dateStr %>&view=day">Kun</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar-filters">
+        <form method="get" class="filters">
+          <input type="hidden" name="view" value="<%= view %>">
+          <input type="hidden" name="date" value="<%= dateStr %>">
+          <select name="subject_id">
+            <option value="">Fan</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>" <%= selectedSubjectId && s.id === selectedSubjectId ? "selected" : "" %>><%= s.name %></option>
+            <% }) %>
+          </select>
+          <select name="teacher_id">
+            <option value="">Ustoz</option>
+            <% (teachers || []).forEach(t => { %>
+              <option value="<%= t.id %>" <%= selectedTeacherId && t.id === selectedTeacherId ? "selected" : "" %>><%= t.username %></option>
+            <% }) %>
+          </select>
+          <button class="cal-btn ghost" type="submit">Filtr</button>
+        </form>
+      </div>
+
+      <div class="calendar-board">
+        <% if (view === "month") { %>
+          <div class="month-grid">
+            <% days.forEach(d => { %>
+              <div class="month-cell">
+                <div class="month-day"><%= d.day %></div>
+                <% (d.items || []).forEach(l => { %>
+                  <div class="month-item"><%= l.subject %> <%= l.time_start %></div>
+                <% }) %>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="schedule">
+            <div class="schedule-head">
+              <div class="schedule-cell head index">Vaqt</div>
+              <% days.forEach(d => { %>
+                <div class="schedule-cell head"><%= d.label %> <span class="day-num"><%= d.day %></span></div>
+              <% }) %>
+            </div>
+            <% if (!rows || rows.length === 0) { %>
+              <div class="schedule-empty">Hozircha darslar yo'q</div>
+            <% } else { %>
+              <% rows.forEach(row => { %>
+                <div class="schedule-row">
+                  <div class="schedule-cell index">
+                    <div class="time-label"><%= row.slot.start %></div>
+                    <div class="time-sub"><%= row.slot.end %></div>
+                  </div>
+                  <% row.cells.forEach((cell) => { %>
+                    <div class="schedule-cell drop-cell" data-date="<%= cell.date %>" data-time-start="<%= row.slot.start %>" data-time-end="<%= row.slot.end %>">
+                      <% if (!cell.items || cell.items.length === 0) { %>
+                        <div class="schedule-slot empty"></div>
+                      <% } else { %>
+                        <% cell.items.forEach(l => { %>
+                          <% if (isAdmin) { %>
+                            <a class="schedule-slot schedule-link lesson-card" draggable="true" data-lesson-id="<%= l.id %>" href="/admin/lessons/edit/<%= l.id %>">
+                              <div class="slot-title"><%= l.subject %></div>
+                              <div class="slot-meta"><%= l.teacher %></div>
+                              <div class="slot-meta"><%= l.time_start %> - <%= l.time_end %></div>
+                              <div class="slot-meta"><%= l.title %></div>
+                            </a>
+                          <% } else { %>
+                            <div class="schedule-slot">
+                              <div class="slot-title"><%= l.subject %></div>
+                              <div class="slot-meta"><%= l.teacher %></div>
+                              <div class="slot-meta"><%= l.time_start %> - <%= l.time_end %></div>
+                              <div class="slot-meta"><%= l.title %></div>
+                            </div>
+                          <% } %>
+                        <% }) %>
+                      <% } %>
+                    </div>
+                  <% }) %>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </main>
+
+    <% if (isAdmin) { %>
+    <script>
+      (function () {
+        const cards = document.querySelectorAll(".lesson-card");
+        const cells = document.querySelectorAll(".drop-cell");
+        let draggedId = null;
+
+        cards.forEach((card) => {
+          card.addEventListener("dragstart", (e) => {
+            draggedId = card.dataset.lessonId;
+            e.dataTransfer.effectAllowed = "move";
+          });
+        });
+
+        cells.forEach((cell) => {
+          cell.addEventListener("dragover", (e) => {
+            e.preventDefault();
+          });
+          cell.addEventListener("drop", (e) => {
+            e.preventDefault();
+            if (!draggedId) return;
+            const payload = {
+              lesson_id: draggedId,
+              lesson_date: cell.dataset.date,
+              time_start: cell.dataset.timeStart,
+              time_end: cell.dataset.timeEnd
+            };
+            fetch("/admin/lessons/move", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }).then(() => window.location.reload());
+          });
+        });
+      })();
+    </script>
+    <% } %>
+  </body>
+</html>

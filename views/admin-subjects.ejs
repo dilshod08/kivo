@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Fanlar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      activePage: "subjects"
+    }) %>
+
+    <main class="admin">
+      <div class="settings-tabs">
+        <button class="settings-tab active" type="button">Sozlamalar</button>
+        <button class="settings-tab" type="button">Litsenziya</button>
+        <button class="settings-tab" type="button">Litsenziya (arxiv)</button>
+      </div>
+
+      <div class="settings-layout">
+        <aside class="settings-nav">
+          <div class="settings-group">
+            <div class="settings-group-title">Bazaviy sozlamalar</div>
+            <a class="settings-link" href="/admin/settings">Asosiy sozlamalar</a>
+            <a class="settings-link" href="#">Filiallar</a>
+            <a class="settings-link" href="#">Bildirishnomalar</a>
+            <a class="settings-link" href="#">Foydalanuvchi avtorizatsiyasi</a>
+            <a class="settings-link" href="#">Ikki bosqichli autentifikatsiya</a>
+            <a class="settings-link" href="#">CRM ga kirish</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Darslar</div>
+            <a class="settings-link active" href="/admin/subjects">Fanlar</a>
+            <a class="settings-link" href="#">Dars turlari</a>
+            <a class="settings-link" href="#">Onlayn strimlar</a>
+            <a class="settings-link" href="#">Guruh holatlari</a>
+            <a class="settings-link" href="#">Guruhda qatnashish holati</a>
+            <a class="settings-link" href="#">Dars sozlamalari</a>
+            <a class="settings-link" href="#">Kalendar sozlamalari</a>
+            <a class="settings-link" href="/admin/settings/locations">Lokatsiyalar - auditoriyalar</a>
+            <a class="settings-link" href="#">Baholash</a>
+            <a class="settings-link" href="#">O'quv dasturlari</a>
+          </div>
+        </aside>
+
+        <section class="settings-content">
+          <div class="subjects-toolbar">
+            <div class="subjects-title">Fanlarni boshqarish (<%= subjects.length %>)</div>
+            <div class="subjects-actions">
+              <input type="text" class="subjects-search" placeholder="Nom bo'yicha filtr" />
+              <a class="subjects-btn primary" href="/admin/subjects/new"><i class="ri-add-line icon"></i>Qo'shish</a>
+            </div>
+          </div>
+
+          <% if (error) { %>
+            <div class="alert"><%= error %></div>
+          <% } %>
+
+          <div class="subjects-list">
+            <% if (subjects.length == 0) { %>
+              <div class="subjects-empty">Hozircha fan yo'q</div>
+            <% } %>
+            <% subjects.forEach(s => { %>
+              <div class="subjects-row">
+                <div class="subjects-name"><i class="ri-arrow-down-s-line"></i> <%= s.name %> <span class="subjects-id">[ID <%= s.id %>]</span></div>
+                <div class="subjects-actions-row">
+                  <label class="subjects-switch">
+                    <input type="checkbox" checked />
+                    <span></span>
+                  </label>
+                  <a class="icon-btn" href="/admin/subjects/edit/<%= s.id %>" title="Tahrirlash"><i class="ri-pencil-line"></i></a>
+                  <form method="post" action="/admin/subjects/delete/<%= s.id %>" class="inline">
+                    <button class="icon-btn danger" type="submit" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

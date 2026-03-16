@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      cta: { href: "/admin/new", icon: "ri-add-line", label: "Savol qo'shish" },
+      activePage: "questions"
+    }) %>
+
+    <main class="admin">
+      <h1><i class="ri-questionnaire-line icon"></i>Savollar bazasi</h1>
+      <div class="card">
+        <h2><i class="ri-upload-2-line icon"></i>CSV import</h2>
+        <% if (importError) { %>
+          <div class="alert"><%= importError %></div>
+        <% } %>
+        <% if (importSuccess) { %>
+          <div class="pill"><%= importSuccess %></div>
+        <% } %>
+        <form method="post" action="/admin/import-csv" class="form" enctype="multipart/form-data">
+          <label>CSV fayl</label>
+          <input type="file" name="csv_file" accept=".csv,text/csv" required />
+
+          <button type="submit" class="btn"><i class="ri-upload-cloud-2-line icon"></i>CSV Import</button>
+        </form>
+        <p class="muted">Sarlavhalar: question, option_a, option_b, option_c, option_d, correct_option, image_url</p>
+        
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);" />
+
+        <h2><i class="ri-file-excel-2-line icon"></i>Excel (XLSX) import</h2>
+        <form method="post" action="/admin/import-excel" class="form" enctype="multipart/form-data">
+          <label>Excel (.xlsx) fayl</label>
+          <input type="file" name="excel_file" accept=".xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+
+          <button type="submit" class="btn btn-success" style="background-color: #217346; color: white;"><i class="ri-upload-cloud-2-line icon"></i>Excel Import</button>
+        </form>
+        <p class="muted">Sarlavhalar: Savol, A, B, C, D, E, To'g'ri javob, Rasm. To'g'ri javob: A/B/C/D/E yoki 1/2/3/4/5.</p>
+        <p class="muted">Rasm ustunidagi rasmlar avtomatik tizimga saqlanadi.</p>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Savol</th>
+            <th>Yaratilgan</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (questions.length == 0) { %>
+            <tr><td colspan="4">Hozircha savollar yo'q</td></tr>
+          <% } %>
+          <% questions.forEach(q => { %>
+            <tr>
+              <td><%= q.id %></td>
+              <td><%= q.question %></td>
+              <td><%= q.created_at %></td>
+              <td class="actions">
+                <a class="link" href="/admin/edit/<%= q.id %>"><i class="ri-pencil-line icon"></i>Tahrirlash</a>
+                <form method="post" action="/admin/delete/<%= q.id %>" class="inline">
+                  <button class="link danger" type="submit"><i class="ri-delete-bin-6-line icon"></i>O'chirish</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+    </main>
+  </body>
+</html>

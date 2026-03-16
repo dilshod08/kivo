@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lokatsiyalar - Auditoriyalar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body class="admin-layout">
+    <%- include("partials/admin-topbar", { activePage: "settings" }) %>
+
+    <div class="admin">
+      <div class="settings-tabs">
+        <button class="settings-tab active" type="button">Sozlamalar</button>
+        <button class="settings-tab" type="button">Litsenziya</button>
+        <button class="settings-tab" type="button">Litsenziya (arxiv)</button>
+      </div>
+
+      <div class="settings-layout">
+        <aside class="settings-nav">
+          <div class="settings-group">
+            <div class="settings-group-title">Bazaviy sozlamalar</div>
+            <a class="settings-link" href="/admin/settings">Asosiy sozlamalar</a>
+            <a class="settings-link" href="#">Filiallar</a>
+            <a class="settings-link" href="#">Bildirishnomalar</a>
+            <a class="settings-link" href="#">Foydalanuvchi avtorizatsiyasi</a>
+            <a class="settings-link" href="#">Ikki bosqichli autentifikatsiya</a>
+            <a class="settings-link" href="#">CRM ga kirish</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Darslar</div>
+            <a class="settings-link" href="/admin/subjects">Fanlar</a>
+            <a class="settings-link" href="#">Dars turlari</a>
+            <a class="settings-link" href="#">Onlayn strimlar</a>
+            <a class="settings-link" href="#">Guruh holatlari</a>
+            <a class="settings-link" href="#">Guruhda qatnashish holati</a>
+            <a class="settings-link" href="#">Dars sozlamalari</a>
+            <a class="settings-link" href="#">Kalendar sozlamalari</a>
+            <a class="settings-link active" href="/admin/settings/locations">Lokatsiyalar - auditoriyalar</a>
+            <a class="settings-link" href="#">Baholash</a>
+            <a class="settings-link" href="#">O'quv dasturlari</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Mijozlar</div>
+            <a class="settings-link" href="#">Mijoz statuslari</a>
+            <a class="settings-link" href="#">Bilim darajalari</a>
+            <a class="settings-link" href="#">Dars qoldirish sabablari</a>
+            <a class="settings-link" href="#">Mijoz kabineti</a>
+            <a class="settings-link" href="#">Rad etish sabablari</a>
+            <a class="settings-link" href="#">Sadoqat tizimi</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Savdo</div>
+            <a class="settings-link" href="#">Savdo voronkasi bosqichlari</a>
+            <a class="settings-link" href="#">Manbalar guruhi</a>
+            <a class="settings-link" href="#">Lid manbalari</a>
+            <a class="settings-link" href="#">Rad etish sabablari</a>
+            <a class="settings-link" href="#">Lidlarni ushlash vidjetlari</a>
+            <a class="settings-link" href="#">Ro'yxatdan o'tish vizard formasi</a>
+            <a class="settings-link" href="#">Onlayn jadval vidjeti</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Pedagoglar</div>
+            <a class="settings-link" href="#">Malaka</a>
+            <a class="settings-link" href="#">Pedagog kabineti</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Integratsiyalar</div>
+            <a class="settings-link" href="#">SMS</a>
+            <a class="settings-link" href="#">Telefon</a>
+            <a class="settings-link" href="#">E-mail</a>
+            <a class="settings-link" href="#">Internet ekvayring</a>
+            <a class="settings-link" href="#">Onlayn kassa</a>
+            <a class="settings-link" href="#">FB</a>
+            <a class="settings-link" href="#">Telegram</a>
+            <a class="settings-link" href="#">MAX</a>
+            <a class="settings-link" href="#">Elektron hujjat aylanishi</a>
+            <a class="settings-link" href="#">Boshqa servislar</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Moliyaviy</div>
+            <a class="settings-link" href="#">Kassalar va hisoblar</a>
+            <a class="settings-link" href="#">Moddalar</a>
+            <a class="settings-link" href="#">Yopilgan davrlar</a>
+            <a class="settings-link" href="#">Abonementlar</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Avtoharakatlar va tarqatmalar</div>
+            <a class="settings-link" href="#">Avtomatik tarqatmalar</a>
+            <a class="settings-link" href="#">Triggerlar va webhooklar</a>
+            <a class="settings-link" href="#">Email fonini sozlash</a>
+            <a class="settings-link" href="#">SMS shablonlari</a>
+            <a class="settings-link" href="#">E-mail shablonlari</a>
+            <a class="settings-link" href="#">Push shablonlari</a>
+            <a class="settings-link" href="#">Vazifa shablonlari</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Kastomizatsiya</div>
+            <a class="settings-link" href="#">Qo'shimcha maydonlar</a>
+            <a class="settings-link" href="#">Majburiy maydonlar</a>
+            <a class="settings-link" href="#">Bosma shakllar</a>
+            <a class="settings-link" href="#">Informer</a>
+          </div>
+        </aside>
+
+        <section class="settings-content">
+          <div class="locations-header">
+            <div class="locations-title">Auditoriyalar WECAN (<%= totalCount %>)</div>
+          </div>
+
+          <div class="locations-note">
+            Auditoriya - bu darslar o'tkaziladigan xona.
+          </div>
+
+          <% if (error) { %>
+            <div class="alert" style="margin-bottom: 10px;"><%= error %></div>
+          <% } %>
+
+          <div class="locations-toolbar">
+            <div class="locations-search">
+              <input id="locationSearch" type="text" placeholder="Nom bo'yicha filtr" />
+              <i class="ri-search-line"></i>
+            </div>
+            <button class="subjects-btn primary" type="button" data-open-modal="locationModal">
+              <i class="ri-add-line icon"></i>Qo'shish
+            </button>
+          </div>
+
+          <div class="locations-list">
+            <% groups.forEach((group) => { %>
+              <div class="locations-group">
+                <div class="locations-group-title"><span class="location-dot"></span><%= group.label %></div>
+                <% if (group.items.length === 0) { %>
+                  <div class="locations-empty">Hozircha auditoriya yo'q</div>
+                <% } %>
+                <% group.items.forEach((loc) => { %>
+                  <div class="locations-row" data-location-name="<%= loc.name.toLowerCase() %>">
+                    <div class="locations-name">
+                      <i class="ri-arrow-down-s-line"></i>
+                      <span class="locations-badge"><%= loc.name %></span>
+                      <span class="locations-id">[ID <%= loc.id %>]</span>
+                    </div>
+                    <div class="locations-actions-row">
+                      <form method="post" action="/admin/settings/locations/toggle/<%= loc.id %>">
+                        <label class="subjects-switch" title="Faollik">
+                          <input type="checkbox" <%= loc.active ? "checked" : "" %> onchange="this.form.submit()" />
+                          <span></span>
+                        </label>
+                      </form>
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        data-edit-location
+                        data-location-id="<%= loc.id %>"
+                        data-location-name="<%= loc.name %>"
+                        title="Tahrirlash"
+                      >
+                        <i class="ri-pencil-line"></i>
+                      </button>
+                      <form method="post" action="/admin/settings/locations/delete/<%= loc.id %>" class="inline" onsubmit="return confirm('Ushbu xonani o\\'chirasizmi?');">
+                        <button class="icon-btn danger" type="submit" title="O'chirish">
+                          <i class="ri-delete-bin-line"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                <% }); %>
+              </div>
+            <% }); %>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal" id="locationModal" aria-hidden="true">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title" id="locationModalTitle">Auditoriya qo'shish</div>
+          <button class="modal-close" type="button" data-close-modal>
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+        <form method="post" action="/admin/settings/locations/new" class="modal-body modal-grid" id="locationForm">
+          <label for="locationName">Xona nomi *</label>
+          <input id="locationName" name="name" type="text" placeholder="Masalan, 101" required />
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.getElementById("locationModal");
+      const openButtons = document.querySelectorAll("[data-open-modal]");
+      const closeButtons = document.querySelectorAll("[data-close-modal]");
+      const editButtons = document.querySelectorAll("[data-edit-location]");
+      const form = document.getElementById("locationForm");
+      const nameInput = document.getElementById("locationName");
+      const title = document.getElementById("locationModalTitle");
+
+      openButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          form.action = "/admin/settings/locations/new";
+          nameInput.value = "";
+          title.textContent = "Auditoriya qo'shish";
+          modal.classList.add("open");
+        });
+      });
+
+      closeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => modal.classList.remove("open"));
+      });
+
+      editButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-location-id");
+          const name = btn.getAttribute("data-location-name");
+          form.action = `/admin/settings/locations/edit/${id}`;
+          nameInput.value = name || "";
+          title.textContent = "Auditoriyani tahrirlash";
+          modal.classList.add("open");
+        });
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      const searchInput = document.getElementById("locationSearch");
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          const value = e.target.value.trim().toLowerCase();
+          document.querySelectorAll(".locations-row").forEach((row) => {
+            const name = row.getAttribute("data-location-name") || "";
+            row.style.display = name.includes(value) ? "" : "none";
+          });
+          document.querySelectorAll(".locations-group").forEach((group) => {
+            const rows = group.querySelectorAll(".locations-row");
+            const anyVisible = Array.from(rows).some((row) => row.style.display !== "none");
+            const empty = group.querySelector(".locations-empty");
+            if (empty) {
+              empty.style.display = value ? (anyVisible ? "none" : "block") : "";
+            }
+            group.style.display = anyVisible || !value ? "" : "none";
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

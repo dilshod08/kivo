@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "ai" }) %>
+
+    <main class="admin">
+      <div class="ai-tabs">
+        <button class="ai-tab active" type="button">Svodka</button>
+        <button class="ai-tab" type="button">Hisobotlar</button>
+        <button class="ai-tab" type="button">Foydalanish</button>
+        <div class="ai-range">
+          <button class="ai-range-btn active" type="button">Hafta</button>
+          <button class="ai-range-btn" type="button">Oy</button>
+          <button class="ai-range-btn" type="button">Chorak</button>
+        </div>
+      </div>
+
+      <div class="ai-metrics">
+        <div class="ai-metric">
+          <div class="ai-metric-icon"><i class="ri-wallet-3-line icon"></i></div>
+          <div class="ai-metric-label">AI hisob balansi</div>
+          <div class="ai-metric-value">309</div>
+          <button class="ai-metric-btn" type="button">Balansni to'ldirish</button>
+        </div>
+        <div class="ai-metric">
+          <div class="ai-metric-icon"><i class="ri-star-line icon"></i></div>
+          <div class="ai-metric-label">Menejerlar samaradorligi</div>
+          <div class="ai-metric-value">0 / 100</div>
+        </div>
+        <div class="ai-metric">
+          <div class="ai-metric-icon"><i class="ri-mic-line icon"></i></div>
+          <div class="ai-metric-label">Qo'ng'iroq transkripsiyasi</div>
+          <div class="ai-metric-value">0</div>
+        </div>
+        <div class="ai-metric">
+          <div class="ai-metric-icon"><i class="ri-bar-chart-2-line icon"></i></div>
+          <div class="ai-metric-label">Hisobotlar yaratildi</div>
+          <div class="ai-metric-value">0</div>
+        </div>
+        <div class="ai-metric">
+          <div class="ai-metric-icon"><i class="ri-time-line icon"></i></div>
+          <div class="ai-metric-label">O'rtacha qo'ng'iroq davomiyligi</div>
+          <div class="ai-metric-value">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="ai-chart card">
+        <div class="ai-chart-title">AI foydalanish (kunlar bo'yicha)</div>
+        <div class="ai-chart-body">
+          <div class="ai-chart-placeholder"></div>
+        </div>
+        <div class="ai-chart-legend">
+          <span><i class="ri-checkbox-blank-circle-fill"></i> Qo'ng'iroq transkripsiyasi</span>
+          <span><i class="ri-checkbox-blank-circle-fill"></i> Qayta tahlil</span>
+          <span><i class="ri-checkbox-blank-circle-fill"></i> Hisobotlar va assistentlar</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

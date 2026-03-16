@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ustoz - Jurnal</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO TEACHER</div>
+      <div class="top-actions">
+        <a href="/teacher/journal" class="link"><i class="ri-arrow-left-line icon"></i>Orqaga</a>
+        <a href="/teacher/lessons" class="link"><i class="ri-calendar-schedule-line icon"></i>Darslar</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-book-open-line icon"></i>Jurnal: <%= lesson.title %></h1>
+      <p class="muted">Fan: <strong><%= lesson.subject %></strong> - Guruh: <strong><%= lesson.group_name || "-" %></strong></p>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <form method="get" action="/teacher/journal/<%= lesson.id %>" class="form">
+        <div class="form-row inline-actions">
+          <a href="/teacher/messages" class="btn ghost"><i class="ri-chat-3-line icon"></i>Yangi xabarlar</a>
+          <div class="form-field">
+            <label>Sana</label>
+            <input type="date" name="date" value="<%= date %>" />
+          </div>
+          <button type="submit" class="btn"><i class="ri-search-line icon"></i>Ko'rsatish</button>
+        </div>
+      </form>
+
+      <form method="post" action="/teacher/journal/<%= lesson.id %>?date=<%= date %>" class="form">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>O'quvchi</th>
+              <th>Baho / dq</th>
+              <th>Chat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (students.length === 0) { %>
+              <tr><td colspan="3">O'quvchilar topilmadi</td></tr>
+            <% } %>
+            <% students.forEach(s => { %>
+              <tr>
+                <td><%= s.username %></td>
+                <td>
+                  <input type="text" name="mark_<%= s.id %>" value="<%= marks[s.id] || '' %>" placeholder="1-5 yoki dq" />
+                </td>
+                <td>
+                  <a class="link" href="/teacher/lesson/<%= lesson.id %>?date=<%= date %>&student_id=<%= s.id %>">
+                    <i class="ri-chat-3-line icon"></i>Yozish
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+      </form>
+
+      <div class="card">
+        <h2><i class="ri-chat-3-line icon"></i>Dars bo'yicha komment</h2>
+        <form method="post" action="/teacher/journal/<%= lesson.id %>/comment?date=<%= date %>" class="form">
+          <label>Ustoz kommenti</label>
+          <textarea name="comment" rows="3" placeholder="Dars bo'yicha izoh"><%= teacherComment || "" %></textarea>
+          <button type="submit" class="btn"><i class="ri-send-plane-2-line icon"></i>Saqlash</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2><i class="ri-user-voice-line icon"></i>Ota-ona kommentlari</h2>
+        <% if (!parentComments || parentComments.length === 0) { %>
+          <p class="muted">Hozircha ota-onalardan izoh yo'q.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>O'quvchi</th>
+                <th>Izoh</th>
+                <th>Sana</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% parentComments.forEach(c => { %>
+                <tr>
+                  <td><%= c.student_name || "-" %></td>
+                  <td><%= c.comment %></td>
+                  <td><%= c.created_at %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2><i class="ri-history-line icon"></i>So'nggi darslar</h2>
+        <% if (!history || history.length === 0) { %>
+          <p class="muted">Hozircha jurnal yozuvlari yo'q.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Sana</th>
+                <th>Kelgan</th>
+                <th>Kelmagan</th>
+                <th>Ko'rish</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% history.forEach(h => { %>
+                <tr>
+                  <td><%= h.lesson_date %></td>
+                  <td><%= h.present || 0 %></td>
+                  <td><%= h.absent || 0 %></td>
+                  <td><a class="link" href="/teacher/journal/<%= lesson.id %>?date=<%= h.lesson_date %>"><i class="ri-eye-line icon"></i>Ochish</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>

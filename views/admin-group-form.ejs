@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Guruh</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { backUrl: "/admin/groups", activePage: "groups" }) %>
+
+    <main class="admin">
+      <% const isNew = mode == 'new'; %>
+      <h1><i class="<%= isNew ? 'ri-team-line' : 'ri-pencil-line' %> icon"></i><%= isNew ? "Guruh qo'shish" : "Guruhni tahrirlash" %></h1>
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+      <form method="post" action="<%= mode == 'new' ? '/admin/groups/new' : '/admin/groups/edit/' + group.id %>" class="form grid">
+        <label>Guruh nomi</label>
+        <input type="text" name="name" value="<%= group ? group.name : '' %>" required />
+
+        <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+      </form>
+    </main>
+  </body>
+</html>

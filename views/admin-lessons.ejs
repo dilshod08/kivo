@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Dars jadvali</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      activePage: "lessons"
+    }) %>
+
+    <main class="admin">
+      <h1><i class="ri-calendar-schedule-line icon"></i>Dars jadvali</h1>
+
+                  <section class="rooms-calendar">
+        <div class="calendar-toolbar">
+          <div class="calendar-left">
+            <a class="cal-btn" href="/admin/lessons?date=<%= prevDate %>&view=<%= view %>"><i class="ri-arrow-left-s-line"></i></a>
+            <a class="cal-btn" href="/admin/lessons?date=<%= nextDate %>&view=<%= view %>"><i class="ri-arrow-right-s-line"></i></a>
+            <a class="cal-btn ghost" href="/admin/lessons?date=<%= todayKey %>&view=<%= view %>">Bugun</a>
+            <input class="cal-date" id="datePicker" type="date" value="<%= dateStr %>" />
+          </div>
+          <div class="calendar-center">
+            <div class="calendar-title"><%= displayDate %></div>
+            <div class="calendar-subtitle"><%= weekdayLabel %></div>
+          </div>
+          <div class="calendar-right">
+            <div class="cal-range">
+              <a class="cal-range-btn <%= view === 'month' ? 'active' : '' %>" href="/admin/lessons?date=<%= dateStr %>&view=month">Oy</a>
+              <a class="cal-range-btn <%= view === 'week' ? 'active' : '' %>" href="/admin/lessons?date=<%= dateStr %>&view=week">Hafta</a>
+              <a class="cal-range-btn <%= view === 'day' ? 'active' : '' %>" href="/admin/lessons?date=<%= dateStr %>&view=day">Kun</a>
+            </div>
+          </div>
+        </div>
+
+        <% if (view === 'day') { %>
+          <div class="calendar-board rooms-board">
+            <div class="rooms-head" style="--room-count: <%= roomColumns.length %>;">
+              <div class="rooms-head-cell index"></div>
+              <% roomColumns.forEach(room => { %>
+                <div class="rooms-head-cell <%= room.id === 'none' ? 'muted' : '' %>"><%= room.name %></div>
+              <% }) %>
+            </div>
+            <div class="rooms-grid" style="--room-count: <%= roomColumns.length %>; --row-count: <%= timeSlots.length %>;">
+              <% timeSlots.forEach((slot, rowIndex) => { %>
+              <div class="rooms-time-cell" style="grid-column: 1; grid-row: <%= rowIndex + 1 %>;">
+                <div class="rooms-time-main"><%= slot.start %></div>
+              </div>
+                <% roomColumns.forEach((room, roomIndex) => { %>
+                  <div class="rooms-grid-cell" style="grid-column: <%= roomIndex + 2 %>; grid-row: <%= rowIndex + 1 %>;"></div>
+                <% }) %>
+              <% }) %>
+
+              <% if (!roomLessons || roomLessons.length === 0) { %>
+                <div class="rooms-empty">Bugungi kunda darslar topilmadi.</div>
+              <% } %>
+
+              <% (roomLessons || []).forEach(l => { %>
+              <a class="rooms-lesson lesson-menu <%= l.roomId === 'none' ? 'rooms-lesson-muted' : '' %>" data-lesson-id="<%= l.id %>" href="/admin/lessons/edit/<%= l.id %>"
+                style="grid-column: <%= l.gridColumn %>; grid-row: <%= l.gridRowStart %> / span <%= l.gridRowSpan %>;">
+                  <div class="rooms-lesson-time"><%= l.time_start %> - <%= l.time_end %></div>
+                  <div class="rooms-lesson-title"><%= l.subject || l.title || '-' %></div>
+                  <div class="rooms-lesson-meta"><%= l.group_name || '-' %></div>
+                  <div class="rooms-lesson-meta"><%= l.teacher || '-' %></div>
+                </a>
+              <% }) %>
+            </div>
+          </div>
+        <% } else if (view === 'week') { %>
+          <div class="calendar-board">
+            <div class="schedule compact">
+              <div class="schedule-head">
+                <div class="schedule-cell head index">Vaqt</div>
+                <% weekDays.forEach(d => { %>
+                  <div class="schedule-cell head"><%= d.label %> <span class="day-num"><%= d.day %></span></div>
+                <% }) %>
+              </div>
+              <% if (!weekRows || weekRows.length === 0) { %>
+                <div class="schedule-empty">Hozircha darslar yo'q</div>
+              <% } else { %>
+                <% weekRows.forEach(row => { %>
+                  <div class="schedule-row">
+                    <div class="schedule-cell index">
+                      <div class="time-label"><%= row.slot.start %></div>
+                      <div class="time-sub"><%= row.slot.end %></div>
+                    </div>
+                    <% row.cells.forEach(cell => { %>
+                      <div class="schedule-cell">
+                        <% if (!cell.items || cell.items.length === 0) { %>
+                          <div class="schedule-slot empty"></div>
+                        <% } else { %>
+                          <% cell.items.forEach(l => { %>
+                            <a class="schedule-slot schedule-link lesson-menu" data-lesson-id="<%= l.id %>" href="/admin/lessons/edit/<%= l.id %>">
+                              <div class="slot-title"><%= l.subject || l.title || '-' %></div>
+                              <div class="slot-meta"><%= l.time_start %> - <%= l.time_end %></div>
+                              <div class="slot-meta"><%= l.location_name || 'Bez auditorii' %></div>
+                              <div class="slot-meta"><%= l.group_name || '-' %></div>
+                            </a>
+                          <% }) %>
+                        <% } %>
+                      </div>
+                    <% }) %>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="calendar-board">
+            <div class="month-grid">
+              <% monthCells.forEach(cell => { %>
+                <div class="month-cell">
+                  <% if (!cell.isEmpty) { %>
+                    <div class="month-day"><%= cell.day %></div>
+                    <% (cell.items || []).forEach(l => { %>
+                      <div class="month-item"><%= l.time_start %> <%= l.location_name || 'Bez auditorii' %></div>
+                    <% }) %>
+                  <% } %>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% } %>
+      </section>
+
+      <div class="subtabs">
+        <button type="button" class="subtab active" data-tab="groups"><i class="ri-team-line icon"></i>Guruhlar</button>
+        <button type="button" class="subtab" data-tab="teachers"><i class="ri-user-star-line icon"></i>O'qituvchilar</button>
+      </div>
+      <div class="subtab-panel active" id="tab-groups">
+        <% if (!groupsList || groupsList.length === 0) { %>
+          <p class="muted">Hozircha guruhlar yo'q.</p>
+        <% } else { %>
+          <div class="mini-grid">
+            <% groupsList.forEach(g => { %>
+              <a class="mini-card link-card" href="/admin/lessons/group/<%= g.id %>">
+                <div class="mini-title"><%= g.name %></div>
+                <div class="mini-meta">Fan: <%= g.subject || "-" %></div>
+                <div class="mini-meta">O'quvchilar: <%= g.student_count || 0 %></div>
+                <div class="mini-meta">Darslar: <%= g.lesson_count || 0 %></div>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+      <div class="subtab-panel" id="tab-teachers">
+        <% if (!teachersList || teachersList.length === 0) { %>
+          <p class="muted">Hozircha o'qituvchilar yo'q.</p>
+        <% } else { %>
+          <div class="mini-grid">
+            <% teachersList.forEach(t => { %>
+              <div class="mini-card">
+                <div class="mini-title"><%= t.username %></div>
+                <div class="mini-meta">ID: <%= t.id %></div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2><i class="ri-filter-3-line icon"></i>Filtr</h2>
+        <form method="get" class="form" id="lessonFilter">
+          <input type="hidden" name="date" value="<%= dateStr %>" />
+          <input type="hidden" name="view" value="<%= view %>" />
+          <label>Fan</label>
+          <select name="subject_id" id="subjectSelect">
+            <option value="">Tanlang</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>" <%= selectedSubjectId && s.id == selectedSubjectId ? 'selected' : '' %>><%= s.name %></option>
+            <% }) %>
+          </select>
+
+          <label>Guruh</label>
+          <select name="group_id" id="groupSelect" <%= selectedSubjectId ? '' : 'disabled' %>>
+            <option value="">Tanlang</option>
+            <% (groups || []).forEach(g => { %>
+              <option value="<%= g.id %>" <%= selectedGroupId && g.id == selectedGroupId ? 'selected' : '' %>><%= g.name %></option>
+            <% }) %>
+          </select>
+
+          <div class="actions">
+            <button class="btn" type="submit"><i class="ri-search-line icon"></i>Ko'rsatish</button>
+            <% if (selectedSubjectId || selectedGroupId) { %>
+              <a class="link" href="/admin/lessons"><i class="ri-refresh-line icon"></i>Tozalash</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+
+      <% if (!selectedGroupId) { %>
+        <p class="muted">Dars jadvalini ko'rish uchun avval fan, so'ng guruhni tanlang.</p>
+      <% } %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Sana</th>
+            <th>Vaqt</th>
+            <th>Fan</th>
+            <th>Guruh</th>
+            <th>Dars</th>
+            <th>Ustoz</th>
+            <th>O'quvchilar</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!selectedGroupId) { %>
+            <tr><td colspan="8">Guruh tanlanmagan</td></tr>
+          <% } else if (lessons.length === 0) { %>
+            <tr><td colspan="8">Hozircha darslar yo'q</td></tr>
+          <% } %>
+          <% lessons.forEach(l => { %>
+            <tr>
+              <td><%= l.lesson_date || (dayNames[l.day_of_week] || "-") %></td>
+              <td><%= l.time_start %> - <%= l.time_end %></td>
+              <td><%= l.subject %></td>
+              <td><%= l.group_name || "-" %></td>
+              <td><%= l.title %></td>
+              <td><%= l.teacher %></td>
+              <td>
+                <span class="pill"><%= l.group_count && l.group_count > 0 ? (l.group_count + " ta") : "Guruh bo'yicha" %></span>
+              </td>
+              <td class="actions">
+                <a class="link" href="/admin/lessons/edit/<%= l.id %>"><i class="ri-pencil-line icon"></i>Tahrirlash</a>
+                <form method="post" action="/admin/lessons/delete/<%= l.id %>" class="inline">
+                  <button class="link danger" type="submit"><i class="ri-delete-bin-6-line icon"></i>O'chirish</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <div class="lesson-popover" id="lessonPopover" aria-hidden="true">
+        <div class="lesson-popover-card">
+          <div class="lesson-popover-header">
+            <div class="lesson-popover-title" id="lessonPopoverTitle">Dars</div>
+            <button type="button" class="lesson-popover-close" id="lessonPopoverClose"><i class="ri-close-line"></i></button>
+          </div>
+          <div class="lesson-popover-body">
+            <div class="lesson-info-row"><span>Tur</span><strong id="lessonInfoType"></strong></div>
+            <div class="lesson-info-row"><span>Vaqt</span><strong id="lessonInfoTime"></strong></div>
+            <div class="lesson-info-row"><span>Xona</span><strong id="lessonInfoRoom"></strong></div>
+            <div class="lesson-info-row"><span>Ustoz</span><strong id="lessonInfoTeacher"></strong></div>
+            <div class="lesson-info-row"><span>Fan</span><strong id="lessonInfoSubject"></strong></div>
+            <div class="lesson-info-row"><span>Guruh</span><strong id="lessonInfoGroup"></strong></div>
+          </div>
+          <div class="lesson-popover-list">
+            <div class="lesson-popover-subtitle">O'quvchilar</div>
+            <ol id="lessonStudents"></ol>
+          </div>
+          <div class="lesson-popover-actions">
+            <a class="btn" id="lessonOpenBtn" href="#"><i class="ri-external-link-line icon"></i>Ochish</a>
+            <a class="btn ghost" id="lessonAttendBtn" href="#"><i class="ri-checkbox-circle-line icon"></i>O'tkazish</a>
+            <form id="lessonCancelForm" method="post" action="#">
+              <button class="btn danger" type="submit"><i class="ri-close-circle-line icon"></i>Bekor</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-edit-modal" id="lessonEditModal" aria-hidden="true">
+        <div class="lesson-edit-card">
+          <div class="lesson-edit-header">
+            <div class="lesson-edit-title" id="lessonEditTitle">Guruhli — rejalashtirilgan</div>
+            <button type="button" class="lesson-edit-close" id="lessonEditClose">
+              <i class="ri-close-line"></i>
+            </button>
+          </div>
+          <form id="lessonEditForm" class="lesson-edit-form">
+            <input type="hidden" name="lesson_id" id="lessonEditId" />
+            <input type="hidden" name="time_end" id="lessonTimeEnd" />
+
+            <div class="lesson-edit-grid">
+              <label class="lesson-edit-label">Sana</label>
+              <div class="lesson-edit-field">
+                <input type="date" id="lessonDate" name="lesson_date" required />
+              </div>
+
+              <label class="lesson-edit-label">Vaqt <span class="req">*</span></label>
+              <div class="lesson-edit-field lesson-edit-time">
+                <span>dan</span>
+                <input type="time" id="lessonTimeStart" name="time_start" required />
+                <span>min</span>
+                <input type="number" id="lessonDuration" min="30" step="10" value="60" />
+                <span id="lessonTimeTo">gacha 00:00</span>
+              </div>
+
+              <label class="lesson-edit-label">Auditoriya</label>
+              <div class="lesson-edit-field">
+                <select id="lessonRoom" disabled>
+                  <% (locations || []).forEach(loc => { %>
+                    <option value="<%= loc.id %>"><%= loc.name %></option>
+                  <% }) %>
+                </select>
+                <div class="lesson-edit-hint"><%= (locations || []).length %> mavjud</div>
+              </div>
+
+              <label class="lesson-edit-label">Guruh</label>
+              <div class="lesson-edit-field">
+                <select id="lessonGroup" name="group_id" required>
+                  <option value="">Tanlang</option>
+                  <% (groupsAll || []).forEach(g => { %>
+                    <option value="<%= g.id %>"><%= g.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <label class="lesson-edit-label">Fan <span class="req">*</span></label>
+              <div class="lesson-edit-field">
+                <select id="lessonSubject" name="subject_id" required>
+                  <option value="">Tanlang</option>
+                  <% (subjects || []).forEach(s => { %>
+                    <option value="<%= s.id %>"><%= s.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <label class="lesson-edit-label">Pedagog(i)</label>
+              <div class="lesson-edit-field">
+                <select id="lessonTeacher" name="teacher_id" required>
+                  <option value="">Tanlang</option>
+                  <% (teachersList || []).forEach(t => { %>
+                    <option value="<%= t.id %>"><%= t.username %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <label class="lesson-edit-label">Tema</label>
+              <div class="lesson-edit-field">
+                <input type="text" id="lessonTitle" name="title" placeholder="(ko'rsatilmagan)" />
+              </div>
+
+              <label class="lesson-edit-label">Kommentariya</label>
+              <div class="lesson-edit-field">
+                <textarea id="lessonComment" name="comment" rows="3" placeholder="Masalan, 10 min kechikadi"></textarea>
+              </div>
+
+              <label class="lesson-edit-label"></label>
+              <div class="lesson-edit-field lesson-edit-check">
+                <label><input type="checkbox" id="lessonOnline" name="is_online" value="1" /> Onlayn yozuv mumkin</label>
+              </div>
+            </div>
+
+            <div class="lesson-edit-actions">
+              <button type="button" class="btn ghost" id="lessonEditCancel">Bekor</button>
+              <button type="submit" class="btn"><i class="ri-save-line icon"></i>Saqlash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+    <script>
+      (function () {
+        const picker = document.getElementById("datePicker");
+        if (!picker) return;
+        picker.addEventListener("change", () => {
+          const date = picker.value;
+          if (!date) return;
+          const params = new URLSearchParams(window.location.search);
+          const view = params.get("view") || "<%= view %>";
+          window.location.href = `/admin/lessons?date=${date}&view=${view}`;
+        });
+      })();
+
+      (function () {
+        const form = document.getElementById("lessonFilter");
+        const subjectSelect = document.getElementById("subjectSelect");
+        const groupSelect = document.getElementById("groupSelect");
+        if (!form || !subjectSelect || !groupSelect) return;
+        subjectSelect.addEventListener("change", () => {
+          groupSelect.value = "";
+          form.submit();
+        });
+        groupSelect.addEventListener("change", () => {
+          if (subjectSelect.value) form.submit();
+        });
+      })();
+
+      (function () {
+        const popover = document.getElementById("lessonPopover");
+        const closeBtn = document.getElementById("lessonPopoverClose");
+        const titleEl = document.getElementById("lessonPopoverTitle");
+        const typeEl = document.getElementById("lessonInfoType");
+        const timeEl = document.getElementById("lessonInfoTime");
+        const roomEl = document.getElementById("lessonInfoRoom");
+        const teacherEl = document.getElementById("lessonInfoTeacher");
+        const subjectEl = document.getElementById("lessonInfoSubject");
+        const groupEl = document.getElementById("lessonInfoGroup");
+        const studentsEl = document.getElementById("lessonStudents");
+        const openBtn = document.getElementById("lessonOpenBtn");
+        const attendBtn = document.getElementById("lessonAttendBtn");
+        const cancelForm = document.getElementById("lessonCancelForm");
+        const editModal = document.getElementById("lessonEditModal");
+        const editClose = document.getElementById("lessonEditClose");
+        const editCancel = document.getElementById("lessonEditCancel");
+        const editForm = document.getElementById("lessonEditForm");
+        const editTitle = document.getElementById("lessonEditTitle");
+        const editId = document.getElementById("lessonEditId");
+        const dateInput = document.getElementById("lessonDate");
+        const timeStartInput = document.getElementById("lessonTimeStart");
+        const durationInput = document.getElementById("lessonDuration");
+        const timeEndInput = document.getElementById("lessonTimeEnd");
+        const timeToLabel = document.getElementById("lessonTimeTo");
+        const groupSelect = document.getElementById("lessonGroup");
+        const subjectSelect = document.getElementById("lessonSubject");
+        const teacherSelect = document.getElementById("lessonTeacher");
+        const roomSelect = document.getElementById("lessonRoom");
+        const titleInput = document.getElementById("lessonTitle");
+        const commentInput = document.getElementById("lessonComment");
+        const onlineCheck = document.getElementById("lessonOnline");
+
+        const groupsMap = <%- JSON.stringify((groupsAll || []).map(g => ({
+          id: g.id,
+          location_id: g.location_id || null
+        }))) %>;
+
+        if (!popover || !closeBtn) return;
+
+        function closePopover() {
+          popover.classList.remove("open");
+          popover.setAttribute("aria-hidden", "true");
+        }
+
+        function openPopover(payload) {
+          if (!payload || !payload.lesson) return;
+          const lesson = payload.lesson;
+          const selectedIds = payload.selectedIds || [];
+          titleEl.textContent = lesson.title || "Dars";
+          typeEl.textContent = lesson.group_name ? "Guruhli" : "Individual";
+          timeEl.textContent = `${lesson.time_start} - ${lesson.time_end} (${lesson.duration_minutes} daqiqa)`;
+          roomEl.textContent = lesson.location_name || "Bez auditorii";
+          teacherEl.textContent = lesson.teacher || "-";
+          subjectEl.textContent = lesson.subject || "-";
+          groupEl.textContent = lesson.group_name || "-";
+
+          studentsEl.innerHTML = "";
+          const students = payload.students || [];
+          if (students.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "O'quvchilar topilmadi";
+            studentsEl.appendChild(li);
+          } else {
+            students.forEach((s) => {
+              const li = document.createElement("li");
+              li.textContent = s.username;
+              if (selectedIds.includes(s.id)) {
+                li.classList.add("present");
+              }
+              studentsEl.appendChild(li);
+            });
+          }
+
+          openBtn.href = `/admin/lessons/edit/${lesson.id}`;
+          attendBtn.href = `/admin/lessons/assign/${lesson.id}`;
+          cancelForm.action = `/admin/lessons/delete/${lesson.id}`;
+          openBtn.dataset.lessonId = lesson.id;
+
+          popover.classList.add("open");
+          popover.setAttribute("aria-hidden", "false");
+        }
+
+        function calcEndTime(start, minutes) {
+          if (!start) return "";
+          const [h, m] = start.split(":").map((v) => parseInt(v, 10));
+          if (!Number.isFinite(h) || !Number.isFinite(m)) return "";
+          const total = h * 60 + m + (Number.isFinite(minutes) ? minutes : 0);
+          const endH = Math.floor(total / 60) % 24;
+          const endM = total % 60;
+          return `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+        }
+
+        function syncEndTime() {
+          const minutes = parseInt(durationInput.value, 10) || 0;
+          const end = calcEndTime(timeStartInput.value, minutes);
+          timeEndInput.value = end;
+          timeToLabel.textContent = `gacha ${end || "--:--"}`;
+        }
+
+        function openEditModal(lesson) {
+          if (!editModal || !editForm || !lesson) return;
+          editId.value = lesson.id;
+          dateInput.value = lesson.lesson_date || "";
+          timeStartInput.value = lesson.time_start || "";
+          const duration = lesson.duration_minutes || 60;
+          durationInput.value = duration;
+          syncEndTime();
+
+          groupSelect.value = lesson.group_id || "";
+          subjectSelect.value = lesson.subject_id || "";
+          teacherSelect.value = lesson.teacher_id || "";
+          titleInput.value = lesson.title || "";
+          commentInput.value = lesson.comment || "";
+          onlineCheck.checked = lesson.is_online ? true : false;
+
+          const group = groupsMap.find((g) => String(g.id) === String(lesson.group_id));
+          if (group && roomSelect) {
+            roomSelect.value = group.location_id || "";
+          }
+
+          editTitle.textContent = lesson.group_id ? "Guruhli — rejalashtirilgan" : "Individual — rejalashtirilgan";
+          editModal.classList.add("open");
+          editModal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeEditModal() {
+          if (!editModal) return;
+          editModal.classList.remove("open");
+          editModal.setAttribute("aria-hidden", "true");
+        }
+
+        document.querySelectorAll(".lesson-menu").forEach((card) => {
+          card.addEventListener("click", (e) => {
+            e.preventDefault();
+            const id = card.getAttribute("data-lesson-id");
+            if (!id) return;
+            fetch(`/admin/lessons/info/${id}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (!data || !data.ok) return;
+                openPopover(data);
+              });
+          });
+        });
+
+        if (openBtn) {
+          openBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const lessonId = openBtn.dataset.lessonId;
+            if (!lessonId) return;
+            fetch(`/admin/lessons/info/${lessonId}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (!data || !data.ok) return;
+                closePopover();
+                openEditModal(data.lesson);
+              });
+          });
+        }
+
+        closeBtn.addEventListener("click", closePopover);
+        popover.addEventListener("click", (e) => {
+          if (e.target === popover) closePopover();
+        });
+
+        if (editClose) {
+          editClose.addEventListener("click", closeEditModal);
+        }
+        if (editCancel) {
+          editCancel.addEventListener("click", closeEditModal);
+        }
+        if (editModal) {
+          editModal.addEventListener("click", (e) => {
+            if (e.target === editModal) closeEditModal();
+          });
+        }
+        if (timeStartInput && durationInput) {
+          timeStartInput.addEventListener("change", syncEndTime);
+          durationInput.addEventListener("input", syncEndTime);
+        }
+        if (groupSelect && roomSelect) {
+          groupSelect.addEventListener("change", () => {
+            const group = groupsMap.find((g) => String(g.id) === String(groupSelect.value));
+            roomSelect.value = group && group.location_id ? group.location_id : "";
+          });
+        }
+
+        if (editForm) {
+          editForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            syncEndTime();
+            const id = editId.value;
+            if (!id) return;
+            const formData = new FormData(editForm);
+            if (!onlineCheck.checked) {
+              formData.set("is_online", "0");
+            }
+            fetch(`/admin/lessons/edit/${id}`, {
+              method: "POST",
+              body: formData
+            }).then(() => window.location.reload());
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closePopover();
+            closeEditModal();
+          }
+        });
+      })();
+
+      (function () {
+        const tabs = document.querySelectorAll(".subtab");
+        const panels = document.querySelectorAll(".subtab-panel");
+        if (tabs.length === 0 || panels.length === 0) return;
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("data-tab");
+            tabs.forEach((t) => t.classList.remove("active"));
+            panels.forEach((panel) => panel.classList.remove("active"));
+            tab.classList.add("active");
+            const panel = document.getElementById(`tab-${target}`);
+            if (panel) panel.classList.add("active");
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+
+

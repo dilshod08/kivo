@@ -1,0 +1,233 @@
+﻿<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Ota-onalar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "clients" }) %>
+
+    <main class="admin">
+      <div class="groups-toolbar">
+        <div class="groups-actions">
+          <button class="groups-btn primary" type="button" data-open-modal="parentModal"><i class="ri-add-line icon"></i>Ota-ona qo'shish</button>
+          <a class="groups-btn ghost" href="/admin/clients"><i class="ri-arrow-left-line icon"></i>Mijozlarga qaytish</a>
+        </div>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <div class="card">
+        <h2><i class="ri-parent-line icon"></i>Ota-onalar</h2>
+        <% if (!parents || parents.length === 0) { %>
+          <p class="muted">Hozircha ota-ona yo'q.</p>
+        <% } else { %>
+          <div class="crm-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>FIO</th>
+                  <th>Login</th>
+                  <th>Parol (1-marta)</th>
+                  <th>Telefon</th>
+                  <th>E-mail</th>
+                  <th>Farzandlar</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% parents.forEach(p => { %>
+                  <tr>
+                    <td>
+                      <button class="link link-button parent-name" type="button" data-parent-edit="<%= p.id %>">
+                        <%= p.full_name || p.username %>
+                      </button>
+                    </td>
+                    <td><%= p.login_code || "-" %></td>
+                    <td><%= p.init_password || "-" %></td>
+                    <td><%= p.phone || "-" %></td>
+                    <td><%= p.email || "-" %></td>
+                    <td>
+                      <% if (!p.students || p.students.length === 0) { %>
+                        <span class="muted">Biriktirilmagan</span>
+                      <% } else { %>
+                        <%= p.students.map(s => s.username).join(", ") %>
+                      <% } %>
+                    </td>
+                    <td class="col-actions">
+                      <button class="icon-btn" type="button" data-parent-reset="<%= p.id %>" title="Parol yangilash"><i class="ri-refresh-line"></i></button>
+                      <button class="icon-btn danger" type="button" data-parent-delete="<%= p.id %>" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </main>
+
+    <div class="modal" id="parentModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title" id="parentModalTitle">Ota-ona qo'shish</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/parents/new" class="modal-body modal-grid" id="parentForm">
+          <label>FIO *</label>
+          <input type="text" name="full_name" placeholder="Masalan, Karimov Karim" required />
+
+          <label>Telefon</label>
+          <input type="text" name="phone" placeholder="+998..." />
+
+          <label>E-mail</label>
+          <input type="email" name="email" placeholder="email@example.com" />
+
+          <label>Farzandlar</label>
+          <div class="student-search-wrap">
+            <input type="text" class="student-search" placeholder="Ism/familya/sharif bo'yicha qidirish (kamida 3 harf)" />
+            <div class="simple-list student-list" data-student-list>
+            <% (students || []).forEach(st => { %>
+              <label class="check" data-student-name="<%= (st.username || '').toLowerCase() %>" data-student-id="<%= st.id %>" data-student-lead="<%= st.lead_id || '' %>">
+                <input type="checkbox" name="student_ids" value="<%= st.id %>" />
+                <span><%= st.username || '' %></span>
+              </label>
+            <% }) %>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const openButtons = document.querySelectorAll("[data-open-modal]");
+        const closeButtons = document.querySelectorAll("[data-close-modal]");
+        const parentModal = document.getElementById("parentModal");
+        const parentForm = document.getElementById("parentForm");
+        const parentModalTitle = document.getElementById("parentModalTitle");
+
+        openButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-modal");
+            const modal = document.getElementById(id);
+            if (modal) {
+              if (parentForm) {
+                parentForm.action = "/admin/parents/new";
+                parentForm.reset();
+                parentForm
+                  .querySelectorAll("input[name='student_ids']")
+                  .forEach((inp) => { inp.checked = false; });
+                if (parentModalTitle) parentModalTitle.textContent = "Ota-ona qo'shish";
+                initStudentSearch(parentForm);
+              }
+              modal.classList.add("open");
+            }
+          });
+        });
+
+        closeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modal = btn.closest(".modal");
+            if (modal) modal.classList.remove("open");
+          });
+        });
+
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("modal")) {
+            e.target.classList.remove("open");
+          }
+        });
+
+        const initStudentSearch = (root) => {
+          const input = root.querySelector(".student-search");
+          const list = root.querySelector("[data-student-list]");
+          if (!input || !list) return;
+          const items = Array.from(list.querySelectorAll("[data-student-name]"));
+          const apply = () => {
+            const q = input.value.trim().toLowerCase();
+            const digits = q.replace(/\D/g, "");
+            const minOk = digits.length >= 1 || q.length >= 3;
+            list.classList.remove("has-results");
+            items.forEach((item) => {
+              if (!minOk) {
+                item.style.display = "none";
+                return;
+              }
+              const name = item.getAttribute("data-student-name") || "";
+              const id = item.getAttribute("data-student-id") || "";
+              const lead = item.getAttribute("data-student-lead") || "";
+              const match =
+                (q.length >= 3 && name.includes(q)) ||
+                (digits.length >= 1 && (id.includes(digits) || lead.includes(digits)));
+              item.style.display = match ? "flex" : "none";
+            });
+            if (minOk) {
+              const anyVisible = items.some((item) => item.style.display !== "none");
+              if (anyVisible) list.classList.add("has-results");
+            }
+          };
+          input.addEventListener("input", apply);
+          apply();
+        };
+
+        const postJson = (url, body) =>
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+
+        document.addEventListener("click", async (e) => {
+          const parentEditId = e.target.closest("[data-parent-edit]")?.getAttribute("data-parent-edit");
+          if (parentEditId && parentModal && parentForm) {
+            const res = await fetch(`/admin/parents/details/${parentEditId}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const p = data.parent || {};
+            const selected = new Set(data.studentIds || []);
+            parentForm.action = `/admin/parents/edit/${parentEditId}`;
+            parentForm.querySelector("[name=full_name]").value = p.full_name || p.username || "";
+            parentForm.querySelector("[name=email]").value = p.email || "";
+            parentForm.querySelector("[name=phone]").value = p.phone || "";
+            parentForm
+              .querySelectorAll("input[name='student_ids']")
+              .forEach((inp) => {
+                inp.checked = selected.has(parseInt(inp.value, 10));
+              });
+            if (parentModalTitle) parentModalTitle.textContent = "Ota-onani tahrirlash";
+            initStudentSearch(parentForm);
+            parentModal.classList.add("open");
+          }
+        });
+
+        document.addEventListener("click", async (e) => {
+          const parentDeleteId = e.target.closest("[data-parent-delete]")?.getAttribute("data-parent-delete");
+          const parentResetId = e.target.closest("[data-parent-reset]")?.getAttribute("data-parent-reset");
+          if (parentDeleteId) {
+            await postJson(`/admin/parents/delete/${parentDeleteId}`, {});
+            window.location.reload();
+          }
+          if (parentResetId) {
+            const res = await postJson(`/admin/parents/reset/${parentResetId}`, {});
+            if (res.ok) {
+              const data = await res.json();
+              alert(`Yangi parol: ${data.password}`);
+              window.location.reload();
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

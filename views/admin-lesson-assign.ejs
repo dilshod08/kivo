@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Darsga o'quvchi biriktirish</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { backUrl: "/admin/lessons", activePage: "lessons" }) %>
+
+    <main class="admin">
+      <h1><i class="ri-user-add-line icon"></i>O'quvchi biriktirish</h1>
+
+      <div class="card">
+        <h2><i class="ri-calendar-schedule-line icon"></i><%= lesson.title %></h2>
+        <p class="muted">
+          Fan: <strong><%= lesson.subject %></strong> |
+          Guruh: <strong><%= lesson.group_name || "-" %></strong> |
+          Ustoz: <strong><%= lesson.teacher %></strong>
+        </p>
+        <p class="muted">Agar hech kimni tanlamasangiz, dars guruh bo'yicha ochiq bo'ladi.</p>
+
+        <% if (students.length === 0) { %>
+          <p class="muted">O'quvchilar topilmadi.</p>
+        <% } else { %>
+          <form method="post" action="/admin/lessons/assign/<%= lesson.id %>" class="form">
+            <div class="options-list">
+              <% students.forEach(st => { %>
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    name="student_ids"
+                    value="<%= st.id %>"
+                    <%= (selectedIds || []).includes(st.id) ? 'checked' : '' %>
+                  />
+                  <%= st.username %>
+                </label>
+              <% }) %>
+            </div>
+            <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+          </form>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>

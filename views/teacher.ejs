@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ustoz - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO TEACHER</div>
+      <button class="topbar-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+        <i class="ri-menu-line icon"></i>
+      </button>
+      <div class="top-actions">
+        <a href="/teacher/lessons" class="link"><i class="ri-calendar-schedule-line icon"></i>Darslar</a>
+        <a href="/teacher/journal" class="link"><i class="ri-book-open-line icon"></i>Jurnal</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-user-star-line icon"></i>Ustoz paneli</h1>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value"><%= subjects.length %></div>
+          <div class="stat-label">Fanlar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value"><%= lessons.length %></div>
+          <div class="stat-label">Darslar soni</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><i class="ri-book-2-line icon"></i>Fanlar</h2>
+        <% if (subjects.length === 0) { %>
+          <p class="muted">Sizga fan biriktirilmagan.</p>
+        <% } else { %>
+          <ul class="simple-list">
+            <% subjects.forEach(s => { %>
+              <li><%= s.name %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2><i class="ri-group-line icon"></i>Guruhlar va o'quvchilar</h2>
+        <% if (!groups || groups.length === 0) { %>
+          <p class="muted">Sizga biriktirilgan guruhlar yo'q.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Guruh</th>
+                <th>Xona</th>
+                <th>O'quvchilar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% groups.forEach(g => { %>
+                <tr>
+                  <td><%= g.name %></td>
+                  <td><%= g.location_name || "-" %></td>
+                  <td>
+                    <% if (!g.students || g.students.length === 0) { %>
+                      <span class="muted">O'quvchilar yo'q</span>
+                    <% } else { %>
+                      <%= g.students.map(s => s.username).join(", ") %>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>

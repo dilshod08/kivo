@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Mijozlar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "clients" }) %>
+
+    <main class="admin">
+      <div class="groups-toolbar">
+        <div class="groups-actions">
+          <button class="groups-btn primary" type="button" data-open-modal="clientModal"><i class="ri-add-line icon"></i>Qo'shish</button>
+          <button class="groups-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+          <button class="groups-btn" type="button"><i class="ri-send-plane-2-line icon"></i>Tarqatma</button>
+          <button class="groups-btn" type="button"><i class="ri-file-chart-line icon"></i>Hisobot</button>
+          <div class="groups-more">
+            <button class="groups-btn" type="button" data-more-toggle="clientsMore"><i class="ri-more-2-line icon"></i>Boshqa</button>
+            <div class="groups-more-menu" id="clientsMore">
+              <a class="groups-btn ghost" href="/admin/parents"><i class="ri-parent-line icon"></i>Ota-onalar</a>
+            </div>
+          </div>
+        </div>
+        <div class="groups-filter">
+          <button class="groups-btn ghost" type="button"><i class="ri-filter-3-line icon"></i>Filtr</button>
+        </div>
+      </div>
+
+      <div class="client-tabs">
+        <button class="groups-tab active" type="button" data-tab="active">Joriy</button>
+        <button class="groups-tab" type="button" data-tab="ungrouped">Guruhsiz</button>
+        <button class="groups-tab" type="button" data-tab="grouped">Guruh bilan</button>
+        <button class="groups-tab" type="button" data-tab="month">Bu oyda</button>
+        <button class="groups-tab" type="button" data-tab="archived">Arxiv</button>
+      </div>
+
+      <div class="client-pagination">
+        <button class="page-btn"><i class="ri-arrow-left-s-line"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">4</button>
+        <button class="page-btn">5</button>
+        <button class="page-btn">6</button>
+        <button class="page-btn">7</button>
+        <button class="page-btn">8</button>
+        <button class="page-btn"><i class="ri-arrow-right-s-line"></i></button>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <div class="teachers-meta">
+        <div></div>
+        <div class="teachers-meta-links">
+          <span>Ko'rsatilmoqda 1 - 20. Bazada jami: <%= (clients || []).length %>.</span>
+          <a href="#">Maydonlarni sozlash</a>
+          <a href="#">Paginatsiya 20 qator</a>
+        </div>
+      </div>
+
+      <div class="crm-table clients-table">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" /></th>
+              <th>FIO</th>
+              <th>Mas'ul pedagog</th>
+              <th>Kontaktlar</th>
+              <th>Umumiy qoldiq (pul)</th>
+              <th>Aktiv abonementlar</th>
+              <th>Abonement muddati</th>
+              <th>Abonementlar</th>
+              <th>Konversiya sanasi</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if ((!clients || clients.length === 0) && (!archivedClients || archivedClients.length === 0)) { %>
+              <tr><td colspan="10">Hozircha mijoz yo'q</td></tr>
+            <% } %>
+            <% (clients || []).forEach(c => { %>
+              <tr data-client-row data-archived="0" data-subject="<%= c.subject ? 1 : 0 %>" data-created="<%= c.created_at || "" %>">
+                <td><input type="checkbox" /></td>
+                <td>
+                  <button class="link link-button client-name" type="button" data-client-edit="<%= c.id %>" title="ID: <%= c.id %>"><%= c.full_name %></button>
+                  <div class="client-sub"><%= c.age ? (c.age + " yosh") : "" %></div>
+                </td>
+                <td><%= c.assigned_to || "-" %></td>
+                <td>
+                  <div class="client-contacts">
+                    <% if (c.contacts_json) { %>
+                      <% try { %>
+                        <% JSON.parse(c.contacts_json).forEach(function(ct){ %>
+                          <div><i class="ri-phone-line"></i> <%= ct.value || "-" %> <% if (ct.note) { %><span class="muted"><%= ct.note %></span><% } %></div>
+                        <% }) %>
+                      <% } catch (err) { %>
+                        <div><i class="ri-phone-line"></i> <%= c.phone || "-" %></div>
+                      <% } %>
+                    <% } else { %>
+                      <div><i class="ri-phone-line"></i> <%= c.phone || "-" %></div>
+                    <% } %>
+                  </div>
+                </td>
+                <td>
+                  <div class="client-balance">0 so'm / 0 dars</div>
+                </td>
+                <td><%= c.subject || "-" %></td>
+                <td><%= c.updated_at ? c.updated_at.split(" ")[0].split("-").reverse().join(".") : "-" %></td>
+                <td><%= c.subject || "-" %></td>
+                <td><%= c.created_at ? c.created_at.split(" ")[0].split("-").reverse().join(".") : "-" %></td>
+                <td class="col-actions">
+                  <a class="icon-btn" href="/admin/clients/credentials/<%= c.id %>" title="Login/parol"><i class="ri-key-2-line"></i></a>
+                  <button class="icon-btn danger" type="button" data-client-archive="<%= c.id %>" title="Arxivga"><i class="ri-archive-line"></i></button>
+                </td>
+              </tr>
+            <% }) %>
+            <% (archivedClients || []).forEach(c => { %>
+              <tr class="is-archived" data-client-row data-archived="1" data-subject="<%= c.subject ? 1 : 0 %>" data-created="<%= c.created_at || "" %>">
+                <td><input type="checkbox" /></td>
+                <td>
+                  <div class="client-name" title="ID: <%= c.id %>"><%= c.full_name %></div>
+                  <div class="client-sub"><%= c.age ? (c.age + " yosh") : "" %></div>
+                </td>
+                <td><%= c.assigned_to || "-" %></td>
+                <td>
+                  <div class="client-contacts">
+                    <% if (c.contacts_json) { %>
+                      <% try { %>
+                        <% JSON.parse(c.contacts_json).forEach(function(ct){ %>
+                          <div><i class="ri-phone-line"></i> <%= ct.value || "-" %> <% if (ct.note) { %><span class="muted"><%= ct.note %></span><% } %></div>
+                        <% }) %>
+                      <% } catch (err) { %>
+                        <div><i class="ri-phone-line"></i> <%= c.phone || "-" %></div>
+                      <% } %>
+                    <% } else { %>
+                      <div><i class="ri-phone-line"></i> <%= c.phone || "-" %></div>
+                    <% } %>
+                  </div>
+                </td>
+                <td>
+                  <div class="client-balance">0 so'm / 0 dars</div>
+                </td>
+                <td><%= c.subject || "-" %></td>
+                <td><%= c.updated_at ? c.updated_at.split(" ")[0].split("-").reverse().join(".") : "-" %></td>
+                <td><%= c.subject || "-" %></td>
+                <td><%= c.created_at ? c.created_at.split(" ")[0].split("-").reverse().join(".") : "-" %></td>
+                <td class="col-actions">
+                  <a class="icon-btn" href="/admin/clients/credentials/<%= c.id %>" title="Login/parol"><i class="ri-key-2-line"></i></a>
+                  <button class="icon-btn" type="button" data-client-restore="<%= c.id %>" title="Qayta faollashtirish"><i class="ri-refresh-line"></i></button>
+                  <button class="icon-btn danger" type="button" data-client-hard-delete="<%= c.id %>" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+    <div class="modal" id="clientModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+        <div class="modal-title" id="clientModalTitle">Mijoz qo'shish</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/clients/new" class="modal-body modal-grid" id="clientForm">
+          <label>FIO *</label>
+          <input type="text" name="full_name" placeholder="Masalan, Ivanov Ivan" required />
+
+          <label>Tug'ilgan sana *</label>
+          <input type="date" name="birth_date" required />
+
+          <label>Jinsi</label>
+          <div class="gender-switch">
+            <label><input type="radio" name="gender" value="M" checked /> M.</label>
+            <label><input type="radio" name="gender" value="F" /> J.</label>
+          </div>
+
+          <label>Kontaktlar</label>
+          <div class="contact-list" data-contacts>
+            <div class="contact-item">
+              <select class="contact-type">
+                <option value="mobile">Mobil</option>
+                <option value="home">Uy</option>
+                <option value="work">Ish</option>
+              </select>
+              <input type="text" class="contact-value" placeholder="Mobil" />
+              <input type="text" class="contact-note" placeholder="Izoh" />
+              <button type="button" class="contact-remove">-</button>
+            </div>
+          </div>
+          <input type="hidden" name="contacts_json" data-contacts-json />
+          <div class="contact-more-row"><button type="button" class="contact-more" data-contact-add>+yana</button></div>
+
+          <label>Buyurtmachi turi *</label>
+          <div class="client-customer-row">
+            <select name="customer_type" required>
+              <option value="">Tanlang</option>
+              <option value="individual">Fiz. shaxs</option>
+              <option value="company">Yuridik shaxs</option>
+            </select>
+            <input type="text" name="customer_name" placeholder="Buyurtmachi" />
+          </div>
+
+          <label>Pasport No</label>
+          <div class="client-passport-row">
+            <input type="text" name="passport_number" placeholder="Seriya, raqam" />
+            <input type="date" name="passport_date" />
+            <input type="text" name="passport_issued_by" placeholder="Kim tomonidan berilgan" />
+          </div>
+
+          <label>Izoh *</label>
+          <textarea name="notes" rows="2" placeholder="Izoh" required></textarea>
+
+          <label>Manba</label>
+          <select name="source">
+            <option value="">Tanlang</option>
+            <option>Instagram</option>
+            <option>Telegram</option>
+            <option>Sayt</option>
+            <option>Telefon</option>
+            <option>Tavsiyanoma</option>
+          </select>
+
+          <label>Mas'ul pedagog *</label>
+          <select name="assigned_to" required>
+            <option value="">Tanlang</option>
+            <% (teachers || []).forEach(t => { %>
+              <option value="<%= t.username %>"><%= t.username %></option>
+            <% }) %>
+          </select>
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const openButtons = document.querySelectorAll("[data-open-modal]");
+        const closeButtons = document.querySelectorAll("[data-close-modal]");
+        const editModal = document.getElementById("clientModal");
+        const clientForm = document.getElementById("clientForm");
+        const clientModalTitle = document.getElementById("clientModalTitle");
+        const contactTemplate = () => {
+          const div = document.createElement("div");
+          div.className = "contact-item";
+          div.innerHTML = `
+            <select class="contact-type">
+              <option value="mobile">Mobil</option>
+              <option value="home">Uy</option>
+              <option value="work">Ish</option>
+            </select>
+            <input type="text" class="contact-value" placeholder="Mobil" />
+            <input type="text" class="contact-note" placeholder="Izoh" />
+            <button type="button" class="contact-remove">-</button>
+          `;
+          return div;
+        };
+        const syncContacts = (root) => {
+          const list = root.querySelector("[data-contacts]");
+          const hidden = root.querySelector("[data-contacts-json]");
+          if (!list || !hidden) return;
+          const items = Array.from(list.querySelectorAll(".contact-item")).map((row) => ({
+            type: row.querySelector(".contact-type")?.value || "mobile",
+            value: row.querySelector(".contact-value")?.value || "",
+            note: row.querySelector(".contact-note")?.value || ""
+          })).filter((c) => c.value || c.note);
+          hidden.value = JSON.stringify(items);
+        };
+        document.querySelectorAll("[data-contact-add]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const root = btn.closest("form");
+            const list = root?.querySelector("[data-contacts]");
+            if (!list) return;
+            list.appendChild(contactTemplate());
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("contact-remove")) {
+            const item = e.target.closest(".contact-item");
+            const root = e.target.closest("form");
+            if (item) item.remove();
+            if (root) syncContacts(root);
+          }
+        });
+        document.addEventListener("input", (e) => {
+          if (e.target.closest(".contact-item")) {
+            const root = e.target.closest("form");
+            if (root) syncContacts(root);
+          }
+        });
+        document.querySelectorAll("form").forEach((form) => {
+          form.addEventListener("submit", () => syncContacts(form));
+        });
+        openButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-modal");
+            const modal = document.getElementById(id);
+            if (modal) {
+              if (clientForm) {
+                clientForm.action = "/admin/clients/new";
+                clientForm.reset();
+                const list = clientForm.querySelector("[data-contacts]");
+                if (list) {
+                  list.innerHTML = "";
+                  list.appendChild(contactTemplate());
+                }
+                syncContacts(clientForm);
+              }
+              if (clientModalTitle) clientModalTitle.textContent = "Mijoz qo'shish";
+              modal.classList.add("open");
+            }
+          });
+        });
+        closeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modal = btn.closest(".modal");
+            if (modal) modal.classList.remove("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("modal")) {
+            e.target.classList.remove("open");
+          }
+        });
+
+        const moreToggle = document.querySelector("[data-more-toggle='clientsMore']");
+        const moreMenu = document.getElementById("clientsMore");
+        if (moreToggle && moreMenu) {
+          moreToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moreMenu.classList.toggle("open");
+          });
+          document.addEventListener("click", () => {
+            if (moreMenu.classList.contains("open")) {
+              moreMenu.classList.remove("open");
+            }
+          });
+        }
+
+        const tabs = document.querySelectorAll(".client-tabs .groups-tab");
+        const rows = Array.from(document.querySelectorAll("tbody tr"));
+        const isSameMonth = (dateStr) => {
+          if (!dateStr) return false;
+          const dt = new Date(dateStr.replace(" ", "T"));
+          if (Number.isNaN(dt.getTime())) return false;
+          const now = new Date();
+          return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+        };
+        const applyFilter = (key) => {
+          rows.forEach((row) => {
+            if (row.querySelector("td[colspan]")) return;
+            const archived = row.getAttribute("data-archived") === "1";
+            const hasSubject = row.getAttribute("data-subject") === "1";
+            const created = row.getAttribute("data-created") || "";
+            let show = true;
+            if (key === "active") show = !archived;
+            if (key === "archived") show = archived;
+            if (key === "grouped") show = !archived && hasSubject;
+            if (key === "ungrouped") show = !archived && !hasSubject;
+            if (key === "month") show = !archived && isSameMonth(created);
+            row.style.display = show ? "" : "none";
+          });
+        };
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            tabs.forEach((t) => t.classList.remove("active"));
+            tab.classList.add("active");
+            applyFilter(tab.getAttribute("data-tab"));
+          });
+        });
+        applyFilter("active");
+
+        const postJson = (url, body) =>
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+        document.addEventListener("click", async (e) => {
+          const editId = e.target.closest("[data-client-edit]")?.getAttribute("data-client-edit");
+          if (editId && editModal && clientForm) {
+            const res = await fetch(`/admin/clients/details/${editId}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const c = data.client || {};
+            clientForm.action = `/admin/clients/edit/${editId}`;
+            clientForm.querySelector("[name=full_name]").value = c.full_name || "";
+            clientForm.querySelector("[name=birth_date]").value = c.birth_date || "";
+            const genderM = clientForm.querySelector("[name=gender][value=M]");
+            const genderF = clientForm.querySelector("[name=gender][value=F]");
+            if (genderM && genderF) {
+              genderM.checked = c.gender === "M" || !c.gender;
+              genderF.checked = c.gender === "F";
+            }
+            clientForm.querySelector("[name=customer_type]").value = c.customer_type || "";
+            clientForm.querySelector("[name=customer_name]").value = c.customer_name || "";
+            clientForm.querySelector("[name=passport_number]").value = c.passport_number || "";
+            clientForm.querySelector("[name=passport_date]").value = c.passport_date || "";
+            clientForm.querySelector("[name=passport_issued_by]").value = c.passport_issued_by || "";
+            clientForm.querySelector("[name=source]").value = c.source || "";
+            clientForm.querySelector("[name=assigned_to]").value = c.assigned_to || "";
+            clientForm.querySelector("[name=notes]").value = c.notes || "";
+            const list = clientForm.querySelector("[data-contacts]");
+            if (list) {
+              list.innerHTML = "";
+              let contacts = [];
+              if (c.contacts_json) {
+                try { contacts = JSON.parse(c.contacts_json) || []; } catch (e) {}
+              }
+              if (!contacts.length && (c.phone || c.contact_note)) {
+                contacts = [{ type: "mobile", value: c.phone || "", note: c.contact_note || "" }];
+              }
+              if (!contacts.length) contacts = [{ type: "mobile", value: "", note: "" }];
+              contacts.forEach((ct) => {
+                const row = contactTemplate();
+                row.querySelector(".contact-type").value = ct.type || "mobile";
+                row.querySelector(".contact-value").value = ct.value || "";
+                row.querySelector(".contact-note").value = ct.note || "";
+                list.appendChild(row);
+              });
+              syncContacts(clientForm);
+            }
+            if (clientModalTitle) clientModalTitle.textContent = "Mijozni tahrirlash";
+            editModal.classList.add("open");
+          }
+        });
+        document.addEventListener("click", async (e) => {
+          const archiveId = e.target.closest("[data-client-archive]")?.getAttribute("data-client-archive");
+          const restoreId = e.target.closest("[data-client-restore]")?.getAttribute("data-client-restore");
+          const deleteId = e.target.closest("[data-client-hard-delete]")?.getAttribute("data-client-hard-delete");
+          if (archiveId) {
+            await postJson("/admin/clients/archive", { id: archiveId });
+            window.location.reload();
+          }
+          if (restoreId) {
+            await postJson("/admin/clients/restore", { id: restoreId });
+            window.location.reload();
+          }
+          if (deleteId) {
+            await postJson("/admin/clients/hard-delete", { id: deleteId });
+            window.location.reload();
+          }
+        });
+
+      })();
+    </script>
+  </body>
+</html>

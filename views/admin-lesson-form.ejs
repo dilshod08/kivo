@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Dars</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { backUrl: "/admin/lessons", activePage: "lessons" }) %>
+
+    <main class="admin">
+      <% const isNew = mode == 'new'; %>
+      <h1><i class="<%= isNew ? 'ri-add-line' : 'ri-pencil-line' %> icon"></i><%= isNew ? "Dars qo'shish" : "Darsni tahrirlash" %></h1>
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <form method="post" action="<%= isNew ? '/admin/lessons/new' : '/admin/lessons/edit/' + lesson.id %>" class="form grid">
+        <label>Dars nomi</label>
+        <input type="text" name="title" value="<%= lesson ? lesson.title : '' %>" required />
+
+        <label>Guruh</label>
+        <select name="group_id" id="groupSelect" required>
+          <option value="">Tanlang</option>
+          <% (groups || []).forEach(gr => { %>
+            <option value="<%= gr.id %>" <%= selectedGroupId && gr.id == selectedGroupId ? 'selected' : '' %>><%= gr.name %></option>
+          <% }) %>
+        </select>
+
+        <label>Fan</label>
+        <select name="subject_id" id="subjectSelect" required>
+          <option value="">Tanlang</option>
+          <% (subjects || []).forEach(s => { %>
+            <option value="<%= s.id %>" <%= selectedSubjectId && s.id == selectedSubjectId ? 'selected' : '' %>><%= s.name %></option>
+          <% }) %>
+        </select>
+
+        <label>Ustoz</label>
+        <select name="teacher_id" required>
+          <option value="">Tanlang</option>
+          <% (teachers || []).forEach(t => { %>
+            <option value="<%= t.id %>" <%= lesson && lesson.teacher_id == t.id ? 'selected' : '' %>><%= t.username %></option>
+          <% }) %>
+        </select>
+
+        <label>Sana</label>
+        <input type="date" name="lesson_date" value="<%= lesson ? lesson.lesson_date : '' %>" required />
+
+        <label>Boshlanish</label>
+        <input type="time" name="time_start" value="<%= lesson ? lesson.time_start : '' %>" required />
+
+        <label>Tugash</label>
+        <input type="time" name="time_end" value="<%= lesson ? lesson.time_end : '' %>" required />
+
+        <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+      </form>
+    </main>
+
+    <script>
+      (function () {
+        const groups = <%- JSON.stringify(groups || []) %>;
+        const groupSelect = document.getElementById("groupSelect");
+        const subjectSelect = document.getElementById("subjectSelect");
+        const selectedGroupId = "<%= selectedGroupId || '' %>";
+
+        groupSelect.addEventListener("change", () => {
+          const groupId = groupSelect.value;
+          const group = groups.find((g) => String(g.id) === String(groupId));
+          if (group && group.subject_id) {
+            subjectSelect.value = String(group.subject_id);
+          }
+        });
+
+        if (selectedGroupId) {
+          groupSelect.value = selectedGroupId;
+          const group = groups.find((g) => String(g.id) === String(selectedGroupId));
+          if (group && group.subject_id) {
+            subjectSelect.value = String(group.subject_id);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

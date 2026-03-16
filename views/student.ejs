@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>O'quvchi - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar quiz-bar">
+      <div class="logo">KIVO STUDENT</div>
+      <button class="topbar-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+        <i class="ri-menu-line icon"></i>
+      </button>
+      <div class="top-actions">
+        <a href="/quiz" class="link"><i class="ri-file-list-3-line icon"></i>Test boshlash</a>
+        <a href="/student/password" class="link"><i class="ri-key-line icon"></i>Parol</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <div class="card">
+        <h2><i class="ri-calendar-schedule-line icon"></i>Dars jadvali</h2>
+        <% if (lessons.length === 0) { %>
+          <p class="muted">Hozircha darslar yo'q.</p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Sana</th>
+                <th>Vaqt</th>
+                <th>Fan</th>
+                <th>Guruh</th>
+                <th>Xona</th>
+                <th>Ustoz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% lessons.forEach(l => { %>
+                <tr>
+                  <td><%= l.lesson_date || (dayNames[l.day_of_week] || "-") %></td>
+                  <td><%= l.time_start %> - <%= l.time_end %></td>
+                  <td><%= l.subject %></td>
+                  <td><%= l.group_name || "-" %></td>
+                  <td><%= l.location_name || "-" %></td>
+                  <td><%= l.teacher %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>

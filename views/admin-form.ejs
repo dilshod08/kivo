@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Savol</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <% const backTarget = (typeof backUrl !== 'undefined' && backUrl) ? backUrl : "/admin"; %>
+    <% const headerText = (typeof headerTitle !== 'undefined' && headerTitle) ? headerTitle : "KIVO ADMIN"; %>
+    <% const navModeValue = (typeof navMode !== 'undefined' && navMode) ? navMode : "admin"; %>
+    <% if (navModeValue === "teacher") { %>
+      <header class="topbar admin-bar">
+        <div class="logo"><%= headerText %></div>
+        <div class="top-actions">
+          <a href="<%= backTarget %>" class="btn ghost"><i class="ri-arrow-left-line icon"></i>Orqaga</a>
+          <a href="/teacher" class="link"><i class="ri-dashboard-line icon"></i>Bosh sahifa</a>
+          <a href="/teacher/lessons" class="link"><i class="ri-calendar-schedule-line icon"></i>Darslar</a>
+          <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+        </div>
+      </header>
+    <% } else { %>
+      <%- include("partials/admin-topbar", { backUrl: backTarget, title: headerText, activePage: "questions" }) %>
+    <% } %>
+
+    <main class="admin">
+      <% const isNew = mode == 'new'; %>
+      <h1><i class="<%= isNew ? 'ri-add-line' : 'ri-pencil-line' %> icon"></i><%= isNew ? "Savol qo'shish" : "Savolni tahrirlash" %></h1>
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+      <% const action = (typeof formAction !== 'undefined' && formAction) ? formAction : (mode == 'new' ? '/admin/new' : '/admin/edit/' + question.id); %>
+      <form method="post" action="<%= action %>" class="form grid" enctype="multipart/form-data">
+        <label>Savol</label>
+        <textarea name="question" rows="3" required><%= question ? question.question : '' %></textarea>
+
+        <label>Javoblar (bitta to'g'ri javobni belgilang)</label>
+        <div id="optionsList" class="options-list">
+          <% (options || []).forEach((opt, idx) => { %>
+            <div class="option-row" data-index="<%= idx %>">
+              <input type="text" name="option_text" value="<%= opt.text %>" placeholder="Javob" required />
+              <label class="check">
+                <input type="radio" name="option_correct" value="<%= idx %>" <%= opt.is_correct ? 'checked' : '' %> />
+                To'g'ri
+              </label>
+              <button type="button" class="btn ghost remove-option"><i class="ri-delete-bin-6-line icon"></i>O'chirish</button>
+            </div>
+          <% }) %>
+        </div>
+        <button type="button" class="btn ghost" id="addOption"><i class="ri-add-line icon"></i>Javob qo'shish</button>
+
+        <label>Rasm URL (ixtiyoriy)</label>
+        <input type="text" name="image_url" value="<%= question ? question.image_url || '' : '' %>" />
+
+        <label>Rasm yuklash (ixtiyoriy)</label>
+        <input type="file" name="image_file" accept="image/*" />
+
+        <button type="submit" class="btn"><i class="ri-save-3-line icon"></i>Saqlash</button>
+      </form>
+    </main>
+
+    <script>
+      const optionsList = document.getElementById("optionsList");
+      const addOptionBtn = document.getElementById("addOption");
+
+      function reindexOptions() {
+        const rows = optionsList.querySelectorAll(".option-row");
+        rows.forEach((row, idx) => {
+          row.dataset.index = idx;
+          const radio = row.querySelector("input[type='radio']");
+          if (radio) radio.value = String(idx);
+        });
+      }
+
+      addOptionBtn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "option-row";
+        row.innerHTML = `
+          <input type="text" name="option_text" placeholder="Javob" required />
+          <label class="check">
+            <input type="radio" name="option_correct" value="0" />
+            To'g'ri
+          </label>
+          <button type="button" class="btn ghost remove-option"><i class="ri-delete-bin-6-line icon"></i>O'chirish</button>
+        `;
+        optionsList.appendChild(row);
+        reindexOptions();
+      });
+
+      optionsList.addEventListener("click", (e) => {
+        if (e.target.classList.contains("remove-option")) {
+          e.target.closest(".option-row").remove();
+          reindexOptions();
+        }
+      });
+    </script>
+  </body>
+</html>

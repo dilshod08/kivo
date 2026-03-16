@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ota-ona - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO PARENT</div>
+      <button class="topbar-menu-toggle" type="button" aria-label="Menyuni ochish/yopish">
+        <i class="ri-menu-line icon"></i>
+      </button>
+      <div class="top-actions">
+        <a href="/parent/password" class="link"><i class="ri-key-line icon"></i>Parol</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-group-line icon"></i>Farzandlar</h1>
+      <% if (students.length === 0) { %>
+        <p class="muted">Sizga o'quvchi biriktirilmagan.</p>
+      <% } %>
+
+      <% students.forEach(st => { %>
+        <div class="card">
+          <h2><i class="ri-user-3-line icon"></i><%= st.username %></h2>
+          <p class="muted">Davomat: Kelgan <strong><%= st.attendance.present %></strong>, Kelmagan <strong><%= st.attendance.absent %></strong></p>
+
+          <h3><i class="ri-time-line icon"></i>Kelgan/Ketgan vaqtlari</h3>
+          <% if (!st.presenceLogs || st.presenceLogs.length === 0) { %>
+            <p class="muted">Vaqtlar hali kiritilmagan.</p>
+          <% } else { %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Sana</th>
+                  <th>Kelgan</th>
+                  <th>Ketgan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% st.presenceLogs.forEach(p => { %>
+                  <tr>
+                    <td><%= p.presence_date %></td>
+                    <td><%= p.time_in || "-" %></td>
+                    <td><%= p.time_out || "-" %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+
+          <h3><i class="ri-calendar-schedule-line icon"></i>Dars jadvali</h3>
+          <% if (!st.lessons || st.lessons.length === 0) { %>
+            <p class="muted">Hozircha darslar yo'q.</p>
+          <% } else { %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Sana</th>
+                  <th>Vaqt</th>
+                  <th>Fan</th>
+                  <th>Guruh</th>
+                  <th>Xona</th>
+                  <th>Ustoz</th>
+                  <th>Ustoz kommenti</th>
+                  <th>Chat</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% st.lessons.forEach(l => { %>
+                  <tr>
+                    <td><%= l.displayDate || "-" %></td>
+                    <td><%= l.time_start %> - <%= l.time_end %></td>
+                    <td><%= l.subject %></td>
+                    <td><%= l.group_name || "-" %></td>
+                    <td><%= l.location_name || "-" %></td>
+                    <td><%= l.teacher %></td>
+                    <td><%= l.teacher_comment || "-" %></td>
+                    <td>
+                      <a class="link" href="/parent/lesson/<%= l.id %>?date=<%= l.chat_date %>&student_id=<%= st.id %>">
+                        <i class="ri-chat-3-line icon"></i>Chat
+                      </a>
+                      <% if (l.parent_comment) { %>
+                        <div class="muted small">So'nggi izoh: <%= l.parent_comment %></div>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+
+          <h3><i class="ri-bar-chart-2-line icon"></i>So'nggi testlar</h3>
+          <% if (st.sessions.length === 0) { %>
+            <p class="muted">Testlar yo'q.</p>
+          <% } else { %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Natija</th>
+                  <th>Sana</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% st.sessions.forEach(s => { %>
+                  <tr>
+                    <td><%= s.score %> / <%= s.total %></td>
+                    <td><%= s.finished_at || s.started_at %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+
+          <h3><i class="ri-award-line icon"></i>So'nggi baholar</h3>
+          <% if (st.marks.length === 0) { %>
+            <p class="muted">Baholar yo'q.</p>
+          <% } else { %>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Sana</th>
+                  <th>Dars</th>
+                  <th>Fan</th>
+                  <th>Baho</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% st.marks.forEach(m => { %>
+                  <tr>
+                    <td><%= m.lesson_date %></td>
+                    <td><%= m.lesson_title %></td>
+                    <td><%= m.subject %></td>
+                    <td><%= m.mark %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      <% }) %>
+    </main>
+  </body>
+</html>

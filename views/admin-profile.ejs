@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Profil</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      activePage: ""
+    }) %>
+
+    <main class="admin">
+      <div class="profile-layout">
+        <section class="profile-main">
+          <% if (error) { %>
+            <div class="alert"><%= error %></div>
+          <% } %>
+          <% if (success) { %>
+            <div class="alert success"><%= success %></div>
+          <% } %>
+
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar">
+                <form method="post" action="/admin/profile/avatar" enctype="multipart/form-data" id="avatarForm">
+                  <label class="avatar-upload">
+                    <% if (user.avatar_url) { %>
+                      <img src="<%= user.avatar_url %>" alt="Avatar" />
+                    <% } else { %>
+                      <span><%= user.username ? user.username.slice(0,1).toUpperCase() : "A" %></span>
+                    <% } %>
+                    <input type="file" name="avatar" accept="image/*" />
+                  </label>
+                </form>
+                <% if (user.avatar_url) { %>
+                  <form method="post" action="/admin/profile/avatar/delete" class="avatar-delete-form">
+                    <button class="avatar-delete-btn" type="submit" title="Rasmni o'chirish">
+                      <i class="ri-delete-bin-6-line"></i>
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+              <div class="profile-headline">
+                <div class="profile-name"><%= user.username || "Admin" %></div>
+                <div class="profile-subline"><i class="ri-map-pin-line"></i> IT SCHOOL, WECAN, STUDY BRIDGE</div>
+              </div>
+              <div class="profile-gender">
+                <i class="ri-men-line"></i>
+                <span><%= user.gender === 'F' ? 'Ayol' : (user.gender === 'M' ? 'Erkak' : '-') %></span>
+              </div>
+            </div>
+
+            <div class="profile-note">
+              <i class="ri-information-line"></i>
+              Rasmni o'zgartirish uchun ustiga bosing.
+            </div>
+
+            <form method="post" action="/admin/profile" class="profile-form">
+              <div class="profile-grid">
+                <label>F.I.Sh *</label>
+                <input type="text" name="username" value="<%= user.username || '' %>" required />
+
+                <label>Jinsi</label>
+                <select name="gender">
+                  <option value="">Tanlanmagan</option>
+                  <option value="M" <%= user.gender === 'M' ? 'selected' : '' %>>Erkak</option>
+                  <option value="F" <%= user.gender === 'F' ? 'selected' : '' %>>Ayol</option>
+                </select>
+
+                <label>E-mail *</label>
+                <input type="email" name="email" value="<%= user.email || '' %>" required />
+
+                <label>Telefon</label>
+                <input type="text" name="phone" value="<%= user.phone || '' %>" />
+
+                <label class="inline-label">
+                  <input type="checkbox" id="togglePassword" />
+                  Parolni o'zgartirish
+                </label>
+                <div class="password-row">
+                  <input type="password" name="new_password" placeholder="Yangi parol" disabled />
+                  <input type="password" name="confirm_password" placeholder="Parolni tasdiqlang" disabled />
+                </div>
+
+                <label>Interfeys tili</label>
+                <select name="ui_lang">
+                  <option value="ru" <%= user.ui_lang === 'ru' ? 'selected' : '' %>>Ruscha</option>
+                  <option value="uz" <%= user.ui_lang === 'uz' ? 'selected' : '' %>>O'zbek</option>
+                </select>
+              </div>
+
+              <div class="profile-actions">
+                <button class="btn" type="submit"><i class="ri-save-line icon"></i>Saqlash</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <aside class="profile-side">
+          <div class="profile-info-card">
+            <div class="profile-info-row"><span>ID</span><strong><%= user.id %></strong></div>
+            <div class="profile-info-row"><span>E-mail</span><strong><%= user.email || "-" %></strong></div>
+            <div class="profile-info-row"><span>SIP raqami</span><strong>-</strong></div>
+            <div class="profile-info-row"><span>API kalit</span><strong>-</strong></div>
+            <div class="profile-info-row"><span>Rol(lar)</span><strong><%= user.role === 'super_admin' ? 'Super admin' : 'Administrator' %></strong></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      (function () {
+        const avatarInput = document.querySelector(".avatar-upload input[type='file']");
+        if (avatarInput) {
+          avatarInput.addEventListener("change", () => {
+            if (avatarInput.files && avatarInput.files.length > 0) {
+              const form = document.getElementById("avatarForm");
+              if (form) form.submit();
+            }
+          });
+        }
+        const toggle = document.getElementById("togglePassword");
+        if (!toggle) return;
+        const inputs = Array.from(document.querySelectorAll("input[name='new_password'], input[name='confirm_password']"));
+        toggle.addEventListener("change", () => {
+          inputs.forEach((input) => {
+            input.disabled = !toggle.checked;
+            if (!toggle.checked) input.value = "";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

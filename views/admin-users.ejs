@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Foydalanuvchilar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", {
+      activePage: "users"
+    }) %>
+
+    <main class="admin">
+      <div class="teachers-toolbar">
+        <div class="groups-actions">
+          <button class="groups-btn primary" type="button" data-open-modal="teacherModal"><i class="ri-add-line icon"></i>Qo'shish</button>
+          <button class="groups-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+          <button class="groups-btn" type="button"><i class="ri-mail-send-line icon"></i>Tarqatma</button>
+          <button class="groups-btn" type="button"><i class="ri-file-chart-line icon"></i>Hisobot</button>
+          <button class="groups-btn" type="button"><i class="ri-more-2-line icon"></i>Boshqa</button>
+        </div>
+        <div class="groups-filter">
+          <button class="groups-btn ghost" type="button"><i class="ri-filter-3-line icon"></i>Filtr</button>
+        </div>
+      </div>
+
+      <div class="teachers-tabs">
+        <button class="groups-tab active" type="button" data-tab="active">Joriy</button>
+        <button class="groups-tab" type="button" data-tab="archived">Arxiv</button>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <div class="teachers-panel" data-panel="active">
+        <div class="teachers-meta">
+          <div>Ko'rsatilmoqda 1 - <%= (teachers || []).length %>. Bazada jami: <%= (teachers || []).length %>.</div>
+          <div class="teachers-meta-links">
+            <a href="#">Maydonlarni sozlash</a>
+            <a href="#">Paginatsiya 20 qator</a>
+          </div>
+        </div>
+
+        <div class="crm-table teachers-table">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" /></th>
+                <th>FIO <i class="ri-arrow-down-s-line"></i></th>
+                <th>Fan</th>
+                <th>Pasport No</th>
+                <th>Kontaktlar</th>
+                <th>Karta raqami</th>
+                <th>Tug'ilgan sana</th>
+                <th class="col-actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!teachers || teachers.length === 0) { %>
+                <tr><td colspan="7">Hozircha ustoz yo'q</td></tr>
+              <% } %>
+              <% (teachers || []).forEach(u => { %>
+                <tr>
+                  <td><input type="checkbox" /></td>
+                  <td>
+                    <div class="teacher-name"><i class="ri-user-3-line"></i> <%= u.username %></div>
+                  </td>
+                  <td><%= u.subjects || "-" %></td>
+                  <td><%= u.passport || "-" %></td>
+                  <td>
+                    <div class="teacher-contacts">
+                      <% if (u.contacts_json) { %>
+                        <% try { %>
+                          <% JSON.parse(u.contacts_json).forEach(function(c){ %>
+                            <div><i class="ri-phone-line"></i> <%= c.value || "-" %> <% if (c.note) { %><span class="muted"><%= c.note %></span><% } %></div>
+                          <% }) %>
+                        <% } catch (err) { %>
+                          <div><i class="ri-phone-line"></i> <%= u.phone || "-" %></div>
+                          <% if (u.contact_note) { %>
+                            <div class="muted"><%= u.contact_note %></div>
+                          <% } %>
+                        <% } %>
+                      <% } else { %>
+                        <div><i class="ri-phone-line"></i> <%= u.phone || "-" %></div>
+                        <% if (u.contact_note) { %>
+                          <div class="muted"><%= u.contact_note %></div>
+                        <% } %>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><%= u.card_number || "-" %></td>
+                  <td><%= u.birth_date ? u.birth_date.split("-").reverse().join(".") : "-" %></td>
+                  <td class="col-actions">
+                    <a class="icon-btn" href="/admin/users/credentials/<%= u.id %>" title="Login/parol"><i class="ri-key-2-line"></i></a>
+                    <button class="icon-btn" type="button" data-edit-teacher="<%= u.id %>" title="Tahrirlash"><i class="ri-pencil-line"></i></button>
+                    <form method="post" action="/admin/users/archive/<%= u.id %>" class="inline">
+                      <button class="icon-btn danger" type="submit" title="Arxivga"><i class="ri-archive-line"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="teachers-panel" data-panel="archived" style="display:none;">
+        <div class="teachers-meta">
+          <div>Ko'rsatilmoqda 1 - <%= (archivedTeachers || []).length %>. Bazada jami: <%= (archivedTeachers || []).length %>.</div>
+          <div class="teachers-meta-links">
+            <a href="#">Maydonlarni sozlash</a>
+            <a href="#">Paginatsiya 20 qator</a>
+          </div>
+        </div>
+
+        <div class="crm-table teachers-table">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" /></th>
+                <th>FIO <i class="ri-arrow-down-s-line"></i></th>
+                <th>Fan</th>
+                <th>Pasport No</th>
+                <th>Kontaktlar</th>
+                <th>Karta raqami</th>
+                <th>Tug'ilgan sana</th>
+                <th class="col-actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!archivedTeachers || archivedTeachers.length === 0) { %>
+                <tr><td colspan="7">Arxivda ustoz yo'q</td></tr>
+              <% } %>
+              <% (archivedTeachers || []).forEach(u => { %>
+                <tr>
+                  <td><input type="checkbox" /></td>
+                  <td>
+                    <div class="teacher-name"><i class="ri-user-3-line"></i> <%= u.username %></div>
+                  </td>
+                  <td><%= u.subjects || "-" %></td>
+                  <td><%= u.passport || "-" %></td>
+                  <td>
+                    <div class="teacher-contacts">
+                      <% if (u.contacts_json) { %>
+                        <% try { %>
+                          <% JSON.parse(u.contacts_json).forEach(function(c){ %>
+                            <div><i class="ri-phone-line"></i> <%= c.value || "-" %> <% if (c.note) { %><span class="muted"><%= c.note %></span><% } %></div>
+                          <% }) %>
+                        <% } catch (err) { %>
+                          <div><i class="ri-phone-line"></i> <%= u.phone || "-" %></div>
+                          <% if (u.contact_note) { %>
+                            <div class="muted"><%= u.contact_note %></div>
+                          <% } %>
+                        <% } %>
+                      <% } else { %>
+                        <div><i class="ri-phone-line"></i> <%= u.phone || "-" %></div>
+                        <% if (u.contact_note) { %>
+                          <div class="muted"><%= u.contact_note %></div>
+                        <% } %>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><%= u.card_number || "-" %></td>
+                  <td><%= u.birth_date ? u.birth_date.split("-").reverse().join(".") : "-" %></td>
+                  <td class="col-actions">
+                    <a class="icon-btn" href="/admin/users/credentials/<%= u.id %>" title="Login/parol"><i class="ri-key-2-line"></i></a>
+                    <form method="post" action="/admin/users/restore/<%= u.id %>" class="inline">
+                      <button class="icon-btn" type="submit" title="Faollashtirish"><i class="ri-refresh-line"></i></button>
+                    </form>
+                    <form method="post" action="/admin/users/hard-delete/<%= u.id %>" class="inline">
+                      <button class="icon-btn danger" type="submit" title="O'chirish"><i class="ri-delete-bin-6-line"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <div class="modal" id="teacherModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title">Pedagog qo'shish</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/users/new" class="modal-body modal-grid">
+          <input type="hidden" name="role" value="teacher" />
+          <input type="hidden" name="active" value="1" />
+
+          <label>FIO *</label>
+          <input type="text" name="username" placeholder="Masalan, Ivanova Mariya Ivanovna" required />
+
+          <label>Tug'ilgan sana</label>
+          <input type="date" name="birth_date" />
+
+          <label>Jinsi</label>
+          <div class="gender-switch">
+            <label><input type="radio" name="gender" value="M" checked /> M.</label>
+            <label><input type="radio" name="gender" value="F" /> J.</label>
+          </div>
+
+          <label>Kontaktlar</label>
+          <div class="contact-list" data-contacts>
+            <div class="contact-item">
+              <select class="contact-type">
+                <option value="mobile">Mobil</option>
+                <option value="home">Uy</option>
+                <option value="work">Ish</option>
+              </select>
+              <input type="text" class="contact-value" placeholder="Mobil" />
+              <input type="text" class="contact-note" placeholder="Izoh" />
+              <button type="button" class="contact-remove">-</button>
+            </div>
+          </div>
+          <input type="hidden" name="contacts_json" data-contacts-json />
+          <div class="contact-more-row"><button type="button" class="contact-more" data-contact-add>+yana</button></div>
+
+          <label>Izoh</label>
+          <textarea name="note" rows="2" placeholder="Izoh"></textarea>
+
+          <label>Pasport No</label>
+          <input type="text" name="passport" placeholder="Seriya, raqam" />
+
+          <label>Kim tomonidan berilgan</label>
+          <input type="text" name="passport_issued_by" placeholder="Kim tomonidan berilgan" />
+
+          <label>Berilgan sana</label>
+          <input type="date" name="passport_issue_date" />
+
+          <label>Karta raqami</label>
+          <input type="text" name="card_number" />
+
+          <label>Fan</label>
+          <select name="subject_ids">
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+
+          <label>Rang</label>
+          <input type="color" name="color" value="#33ff33" />
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal" id="teacherEditModal" aria-hidden="true">
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <div class="modal-title">Pedagogni tahrirlash</div>
+          <button class="modal-close" type="button" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/users/edit/0" class="modal-body modal-grid" id="teacherEditForm">
+          <input type="hidden" name="role" value="teacher" />
+          <input type="hidden" name="active" value="1" />
+
+          <label>FIO *</label>
+          <input type="text" name="username" id="editUsername" required />
+
+          <label>Tug'ilgan sana</label>
+          <input type="date" name="birth_date" id="editBirthDate" />
+
+          <label>Jinsi</label>
+          <div class="gender-switch">
+            <label><input type="radio" name="gender" value="M" id="editGenderM" /> M.</label>
+            <label><input type="radio" name="gender" value="F" id="editGenderF" /> J.</label>
+          </div>
+
+          <label>Kontaktlar</label>
+          <div class="contact-list" data-contacts>
+            <div class="contact-item">
+              <select class="contact-type">
+                <option value="mobile">Mobil</option>
+                <option value="home">Uy</option>
+                <option value="work">Ish</option>
+              </select>
+              <input type="text" class="contact-value" placeholder="Mobil" />
+              <input type="text" class="contact-note" placeholder="Izoh" />
+              <button type="button" class="contact-remove">-</button>
+            </div>
+          </div>
+          <input type="hidden" name="contacts_json" data-contacts-json />
+          <div class="contact-more-row"><button type="button" class="contact-more" data-contact-add>+yana</button></div>
+
+          <label>Izoh</label>
+          <textarea name="note" rows="2" id="editNote" placeholder="Izoh"></textarea>
+
+          <label>Pasport No</label>
+          <input type="text" name="passport" id="editPassport" placeholder="Seriya, raqam" />
+
+          <label>Kim tomonidan berilgan</label>
+          <input type="text" name="passport_issued_by" id="editPassportIssuedBy" placeholder="Kim tomonidan berilgan" />
+
+          <label>Berilgan sana</label>
+          <input type="date" name="passport_issue_date" id="editPassportIssueDate" />
+
+          <label>Karta raqami</label>
+          <input type="text" name="card_number" id="editCardNumber" />
+
+          <label>Fan</label>
+          <select name="subject_ids" id="editSubject">
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+
+          <label>Rang</label>
+          <input type="color" name="color" id="editColor" value="#33ff33" />
+
+          <div class="modal-footer">
+            <button class="btn ghost" type="button" data-close-modal>Bekor</button>
+            <button class="btn" type="submit">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+  <script>
+    (function () {
+      const openButtons = document.querySelectorAll("[data-open-modal]");
+      const closeButtons = document.querySelectorAll("[data-close-modal]");
+      const editButtons = document.querySelectorAll("[data-edit-teacher]");
+      const editModal = document.getElementById("teacherEditModal");
+      const editForm = document.getElementById("teacherEditForm");
+      const contactTemplate = () => {
+        const div = document.createElement("div");
+        div.className = "contact-item";
+        div.innerHTML = `
+          <select class="contact-type">
+            <option value="mobile">Mobil</option>
+            <option value="home">Uy</option>
+            <option value="work">Ish</option>
+          </select>
+          <input type="text" class="contact-value" placeholder="Mobil" />
+          <input type="text" class="contact-note" placeholder="Izoh" />
+          <button type="button" class="contact-remove">-</button>
+        `;
+        return div;
+      };
+      const syncContacts = (root) => {
+        const list = root.querySelector("[data-contacts]");
+        const hidden = root.querySelector("[data-contacts-json]");
+        if (!list || !hidden) return;
+        const items = Array.from(list.querySelectorAll(".contact-item")).map((row) => ({
+          type: row.querySelector(".contact-type")?.value || "mobile",
+          value: row.querySelector(".contact-value")?.value || "",
+          note: row.querySelector(".contact-note")?.value || ""
+        })).filter((c) => c.value || c.note);
+        hidden.value = JSON.stringify(items);
+      };
+      document.querySelectorAll("[data-contact-add]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const root = btn.closest("form");
+          const list = root?.querySelector("[data-contacts]");
+          if (!list) return;
+          list.appendChild(contactTemplate());
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("contact-remove")) {
+          const item = e.target.closest(".contact-item");
+          const root = e.target.closest("form");
+          if (item) item.remove();
+          if (root) syncContacts(root);
+        }
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.closest(".contact-item")) {
+          const root = e.target.closest("form");
+          if (root) syncContacts(root);
+        }
+      });
+      document.querySelectorAll("form").forEach((form) => {
+        form.addEventListener("submit", () => syncContacts(form));
+      });
+      openButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-open-modal");
+          const modal = document.getElementById(id);
+          if (modal) modal.classList.add("open");
+        });
+      });
+      editButtons.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-edit-teacher");
+          if (!id || !editModal) return;
+          const res = await fetch(`/admin/users/details/${id}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const u = data.user || {};
+          editForm.action = `/admin/users/edit/${id}`;
+          document.getElementById("editUsername").value = u.username || "";
+          document.getElementById("editBirthDate").value = u.birth_date || "";
+          document.getElementById("editNote").value = u.note || "";
+          document.getElementById("editPassport").value = u.passport || "";
+          document.getElementById("editPassportIssuedBy").value = u.passport_issued_by || "";
+          document.getElementById("editPassportIssueDate").value = u.passport_issue_date || "";
+          document.getElementById("editCardNumber").value = u.card_number || "";
+          document.getElementById("editColor").value = u.color || "#33ff33";
+          const genderM = document.getElementById("editGenderM");
+          const genderF = document.getElementById("editGenderF");
+          if (genderM && genderF) {
+            genderM.checked = u.gender === "M" || !u.gender;
+            genderF.checked = u.gender === "F";
+          }
+          const subjectSelect = document.getElementById("editSubject");
+          if (subjectSelect && data.subjectIds && data.subjectIds.length) {
+            subjectSelect.value = data.subjectIds[0];
+          }
+          const list = editForm.querySelector("[data-contacts]");
+          if (list) {
+            list.innerHTML = "";
+            let contacts = [];
+            if (u.contacts_json) {
+              try { contacts = JSON.parse(u.contacts_json) || []; } catch (e) {}
+            }
+            if (!contacts.length && (u.phone || u.contact_note)) {
+              contacts = [{ type: "mobile", value: u.phone || "", note: u.contact_note || "" }];
+            }
+            if (!contacts.length) contacts = [{ type: "mobile", value: "", note: "" }];
+            contacts.forEach((c) => {
+              const row = contactTemplate();
+              row.querySelector(".contact-type").value = c.type || "mobile";
+              row.querySelector(".contact-value").value = c.value || "";
+              row.querySelector(".contact-note").value = c.note || "";
+              list.appendChild(row);
+            });
+            syncContacts(editForm);
+          }
+          editModal.classList.add("open");
+        });
+      });
+      closeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const modal = btn.closest(".modal");
+          if (modal) modal.classList.remove("open");
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.remove("open");
+        }
+      });
+
+      const tabs = document.querySelectorAll(".teachers-tabs .groups-tab");
+      const panels = document.querySelectorAll(".teachers-panel");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.getAttribute("data-tab");
+          tabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          panels.forEach((panel) => {
+            panel.style.display =
+              panel.getAttribute("data-panel") === target ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+</html>
+
+
+
+

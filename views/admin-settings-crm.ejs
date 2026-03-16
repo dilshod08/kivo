@@ -1,0 +1,490 @@
+﻿<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sozlamalar - KIVO</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <%- include("partials/admin-topbar", { activePage: "settings" }) %>
+
+    <main class="admin">
+      <div class="settings-tabs">
+        <button class="settings-tab active" type="button">Sozlamalar</button>
+        <button class="settings-tab" type="button">Litsenziya</button>
+        <button class="settings-tab" type="button">Litsenziya (arxiv)</button>
+      </div>
+
+      <div class="settings-layout">
+        <aside class="settings-nav">
+          <div class="settings-group">
+            <div class="settings-group-title">Bazaviy sozlamalar</div>
+            <a class="settings-link active" href="/admin/settings">Asosiy sozlamalar</a>
+            <a class="settings-link" href="#design">Dizayn</a>
+            <a class="settings-link" href="#">Filiallar</a>
+            <a class="settings-link" href="#">Bildirishnomalar</a>
+            <a class="settings-link" href="#">Foydalanuvchi avtorizatsiyasi</a>
+            <a class="settings-link" href="#">Ikki bosqichli autentifikatsiya</a>
+            <a class="settings-link" href="#crm-access">CRM ga kirish</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Mijozlar</div>
+            <a class="settings-link" href="#">Mijoz statuslari</a>
+            <a class="settings-link" href="#">Bilim darajalari</a>
+            <a class="settings-link" href="#">Dars qoldirish sabablari</a>
+            <a class="settings-link" href="#">Mijoz kabineti</a>
+            <a class="settings-link" href="#">Rad etish sabablari</a>
+            <a class="settings-link" href="#">Sadoqat tizimi</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Savdo</div>
+            <a class="settings-link" href="#">Savdo voronkasi bosqichlari</a>
+            <a class="settings-link" href="#">Manbalar guruhi</a>
+            <a class="settings-link" href="#">Lid manbalari</a>
+            <a class="settings-link" href="#">Rad etish sabablari</a>
+            <a class="settings-link" href="#">Lidlarni ushlash vidjetlari</a>
+            <a class="settings-link" href="#">Ro'yxatdan o'tish wizard formasi</a>
+            <a class="settings-link" href="#">Onlayn jadval vidjeti</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Darslar</div>
+            <a class="settings-link" href="/admin/subjects">Fanlar</a>
+            <a class="settings-link" href="#">Dars turlari</a>
+            <a class="settings-link" href="#">Onlayn strimlar</a>
+            <a class="settings-link" href="#">Guruh holatlari</a>
+            <a class="settings-link" href="#">Guruhda qatnashish holati</a>
+            <a class="settings-link" href="#">Dars sozlamalari</a>
+            <a class="settings-link" href="#">Kalendar sozlamalari</a>
+            <a class="settings-link" href="/admin/settings/locations">Lokatsiyalar - auditoriyalar</a>
+            <a class="settings-link" href="#">Baholash</a>
+            <a class="settings-link" href="#">O'quv dasturlari</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Pedagoglar</div>
+            <a class="settings-link" href="#">Malaka</a>
+            <a class="settings-link" href="#">Pedagog kabineti</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Integratsiyalar</div>
+            <a class="settings-link" href="#">SMS</a>
+            <a class="settings-link" href="#">Telefon</a>
+            <a class="settings-link" href="#">E-mail</a>
+            <a class="settings-link" href="#">Internet ekvayring</a>
+            <a class="settings-link" href="#">Onlayn kassa</a>
+            <a class="settings-link" href="#">FB</a>
+            <a class="settings-link" href="#">Telegram</a>
+            <a class="settings-link" href="#">MAX</a>
+            <a class="settings-link" href="#">Elektron hujjat aylanishi</a>
+            <a class="settings-link" href="#">Boshqa servislar</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Moliyaviy</div>
+            <a class="settings-link" href="#">Kassalar va hisoblar</a>
+            <a class="settings-link" href="#">Moddalar</a>
+            <a class="settings-link" href="#">Yopilgan davrlar</a>
+            <a class="settings-link" href="#">Abonementlar</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Avtoharakatlar va tarqatmalar</div>
+            <a class="settings-link" href="#">Avtomatik tarqatmalar</a>
+            <a class="settings-link" href="#">Triggerlar va webhooklar</a>
+            <a class="settings-link" href="#">Email fonini sozlash</a>
+            <a class="settings-link" href="#">SMS shablonlari</a>
+            <a class="settings-link" href="#">E-mail shablonlari</a>
+            <a class="settings-link" href="#">Push shablonlari</a>
+            <a class="settings-link" href="#">Vazifa shablonlari</a>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">Kastomizatsiya</div>
+            <a class="settings-link" href="#">Qo'shimcha maydonlar</a>
+            <a class="settings-link" href="#">Majburiy maydonlar</a>
+            <a class="settings-link" href="#">Bosma shakllar</a>
+            <a class="settings-link" href="#">Informer</a>
+          </div>
+        </aside>
+
+        <section class="settings-content">
+          <div class="settings-section" id="design">
+            <div class="settings-section-header">
+              <h2>Dizayn sozlamalari</h2>
+              <p class="muted">Sayt fon rasmi va login sahifasi logolarini yangilang.</p>
+            </div>
+
+            <form method="post" action="/admin/settings/design" class="form grid" enctype="multipart/form-data">
+              <div class="card">
+                <h3>Orqa fon rasmi</h3>
+                <% if (design && design.background_image) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.background_image %>" alt="Fon rasmi" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Fon rasmi yuklanmagan</div>
+                <% } %>
+                <label>Yangi fon rasmi (jpg/png)</label>
+                <input type="file" name="background_image" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_background" />
+                  <span>Fon rasmini olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Login sahifasi logo</h3>
+                <% if (design && design.login_logo) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.login_logo %>" alt="Login logo" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi logo (svg/png)</label>
+                <input type="file" name="login_logo" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_logo" />
+                  <span>Logoni olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Login logo (dark mode)</h3>
+                <% if (design && design.login_logo_dark) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.login_logo_dark %>" alt="Login logo dark" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Dark logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi dark logo (svg/png)</label>
+                <input type="file" name="login_logo_dark" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_login_logo_dark" />
+                  <span>Dark logoni olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Sayt logosi</h3>
+                <% if (design && design.site_logo) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.site_logo %>" alt="Sayt logo" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi logo (svg/png)</label>
+                <input type="file" name="site_logo" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_site_logo" />
+                  <span>Sayt logosi olib tashlansin</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" name="brand_topbar" <%= design && design.brand_topbar === '1' ? 'checked' : '' %> />
+                  <span>Topbar'da logo ko'rsatish</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Mini logo (mobil)</h3>
+                <% if (design && design.site_logo_small) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.site_logo_small %>" alt="Mini logo" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Mini logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi mini logo (svg/png)</label>
+                <input type="file" name="site_logo_small" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_site_logo_small" />
+                  <span>Mini logoni olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Sayt logosi (dark mode)</h3>
+                <% if (design && design.site_logo_dark) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.site_logo_dark %>" alt="Sayt logo dark" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Dark logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi dark logo (svg/png)</label>
+                <input type="file" name="site_logo_dark" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_site_logo_dark" />
+                  <span>Dark logoni olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Mini logo (dark mode)</h3>
+                <% if (design && design.site_logo_small_dark) { %>
+                  <div class="image-preview">
+                    <img src="<%= design.site_logo_small_dark %>" alt="Mini logo dark" />
+                  </div>
+                <% } else { %>
+                  <div class="empty-state">Dark mini logo yuklanmagan</div>
+                <% } %>
+                <label>Yangi dark mini logo (svg/png)</label>
+                <input type="file" name="site_logo_small_dark" accept="image/*" />
+                <label class="check">
+                  <input type="checkbox" name="remove_site_logo_small_dark" />
+                  <span>Dark mini logoni olib tashlash</span>
+                </label>
+              </div>
+
+              <div class="card">
+                <h3>Primary rang</h3>
+                <label>Rangni tanlang</label>
+                <div class="actions">
+                  <input type="color" name="primary_color_pick" value="<%= (design && design.primary_color) ? design.primary_color : '#5865F2' %>" />
+                  <input type="text" name="primary_color" value="<%= (design && design.primary_color) ? design.primary_color : '#5865F2' %>" />
+                </div>
+                <p class="muted">Masalan: #2f83d9 yoki #111827</p>
+                <div class="settings-live-preview muted">Live preview yoqilmagan</div>
+                <label class="check">
+                  <input type="checkbox" name="remove_primary_color" />
+                  <span>Rangni standart holatga qaytarish</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" name="brand_cards" <%= design && design.brand_cards === '1' ? 'checked' : '' %> />
+                  <span>Admin kartalarda brand ko'rsatish</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" name="use_dark_logo" <%= design && design.use_dark_logo === '1' ? 'checked' : '' %> />
+                  <span>Dark mode logolarini ishlatish</span>
+                </label>
+              </div>
+
+              <div class="actions">
+                <button class="btn" type="submit"><i class="ri-save-3-line icon"></i>Saqlash</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="settings-section" id="crm-access">
+            <div class="settings-section-header">
+              <h2>CRM ga kirish</h2>
+              <p class="muted">Adminlar, rol va bo'limlarga ruxsatlarni boshqaring.</p>
+            </div>
+
+            <% if (!isSuperAdmin) { %>
+              <div class="alert">Faqat super admin ruxsatlarni tahrirlashi mumkin.</div>
+            <% } %>
+
+            <div class="crm-toolbar">
+              <button class="groups-btn primary" type="button" data-open-modal="adminAddModal"><i class="ri-add-line icon"></i>Qo'shish</button>
+              <button class="groups-btn" type="button"><i class="ri-edit-line icon"></i>Tahrirlash</button>
+              <button class="groups-btn" type="button"><i class="ri-more-2-line icon"></i>Boshqa</button>
+            </div>
+
+            <div class="card">
+              <h3>Adminlar ro'yxati</h3>
+              <div class="crm-table admin-list">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="col-check"><input type="checkbox" aria-label="Hammasini tanlash" /></th>
+                      <th>Foto</th>
+                      <th>E-mail</th>
+                      <th>FIO</th>
+                      <th>Rol(lar)</th>
+                      <th>Jinsi</th>
+                      <th>Telefon</th>
+                      <th>Oxirgi kirish</th>
+                      <th class="col-actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (!admins || admins.length === 0) { %>
+                      <tr><td colspan="9">Hozircha admin yo'q</td></tr>
+                    <% } %>
+                    <% (admins || []).forEach(a => { %>
+                      <% const last = formatDateTime(a.last_login_at); %>
+                      <tr class="admin-row">
+                        <td class="col-check"><input type="checkbox" /></td>
+                        <td>
+                          <div class="crm-avatar">
+                            <% if (a.avatar_url) { %>
+                              <img src="<%= a.avatar_url %>" alt="Avatar" />
+                            <% } else { %>
+                              <span><%= a.username ? a.username.slice(0,1).toUpperCase() : 'A' %></span>
+                            <% } %>
+                          </div>
+                        </td>
+                        <td class="email-cell"><%= a.email || '-' %></td>
+                        <td class="name-cell"><%= a.username || '-' %></td>
+                        <td class="role-cell"><%= a.role === 'super_admin' ? 'Super admin' : 'Administrator' %></td>
+                        <td><%= a.gender === 'F' ? 'Ayol' : (a.gender === 'M' ? 'Erkak' : '-') %></td>
+                        <td><%= a.phone || '-' %></td>
+                        <td>
+                          <div class="login-meta">
+                            <div class="login-time"><%= last.time %></div>
+                            <div class="login-date"><%= last.date %></div>
+                          </div>
+                        </td>
+                        <td class="col-actions">
+                          <button class="btn ghost" type="button" data-toggle-perms="<%= a.id %>">Tahrirlash</button>
+                          <% if (isSuperAdmin) { %>
+                            <form method="post" action="/admin/settings/admins/delete/<%= a.id %>" class="inline" onsubmit="return confirm('Adminni o\\'chirasizmi?');">
+                              <button class="btn danger" type="submit">O'chirish</button>
+                            </form>
+                          <% } %>
+                        </td>
+                      </tr>
+                      <tr class="admin-perms-row" data-perms-row="<%= a.id %>">
+                        <td colspan="9">
+                          <form method="post" action="/admin/settings/admins/update/<%= a.id %>" class="admin-perm-form">
+                            <div class="admin-perms-header">
+                              <label>Rol *</label>
+                              <select name="role" <%= !isSuperAdmin ? 'disabled' : '' %>>
+                                <option value="admin" <%= a.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+                                <option value="super_admin" <%= a.role === 'super_admin' ? 'selected' : '' %>>Super admin</option>
+                              </select>
+                            </div>
+                            <div class="perm-grid">
+                              <% (adminSections || []).forEach(s => { %>
+                                <label>
+                                  <input type="checkbox" name="sections" value="<%= s.key %>"
+                                    <%= a.permissions && a.permissions.includes(s.key) ? 'checked' : '' %>
+                                    <%= !isSuperAdmin || a.role === 'super_admin' ? 'disabled' : '' %> />
+                                  <span><%= s.label %></span>
+                                </label>
+                              <% }) %>
+                            </div>
+                            <div class="admin-perms-actions">
+                              <button class="btn ghost" type="submit" <%= !isSuperAdmin ? 'disabled' : '' %>>Saqlash</button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+            <div class="crm-modal" id="adminAddModal" aria-hidden="true">
+      <div class="crm-modal-card">
+        <div class="crm-modal-header">
+          <div>Admin qo'shish — <span class="crm-status">aktiv</span></div>
+          <button type="button" class="crm-modal-close" data-close-modal><i class="ri-close-line"></i></button>
+        </div>
+        <form method="post" action="/admin/settings/admins/new" class="crm-modal-body">
+          <div class="crm-form-row">
+            <label>Rol(lar) *</label>
+            <select name="role" required>
+              <option value="">Tanlang</option>
+              <option value="admin">Administrator</option>
+              <option value="super_admin">Super admin</option>
+            </select>
+          </div>
+
+          <div class="crm-form-row">
+            <label>F.I.Sh *</label>
+            <input type="text" name="username" placeholder="Masalan, Maria Ivanova" required />
+            <div class="gender-switch">
+              <label><input type="radio" name="gender" value="M" checked /> Erkak</label>
+              <label><input type="radio" name="gender" value="F" /> Ayol</label>
+            </div>
+          </div>
+
+          <div class="crm-form-row">
+            <label>E-mail *</label>
+            <input type="email" name="email" placeholder="Masalan, user@mail.ru" required />
+          </div>
+
+          <div class="crm-form-row">
+            <label>Parol *</label>
+            <div class="password-auto">
+              <input type="text" name="password" id="adminAutoPassword" required />
+              <button type="button" class="btn ghost" id="autoPasswordBtn">avto</button>
+            </div>
+          </div>
+
+          <div class="crm-form-row">
+            <label>Interfeys tili</label>
+            <select name="ui_lang">
+              <option value="ru">Ruscha</option>
+              <option value="uz">O'zbek</option>
+            </select>
+          </div>
+
+          <div class="crm-form-row">
+            <label>Telefon</label>
+            <input type="text" name="phone" placeholder="+998-__-___-__-__" />
+          </div>
+
+          <div class="crm-modal-actions">
+            <button type="button" class="btn ghost" data-close-modal>Bekor qilish</button>
+            <button type="submit" class="btn"><i class="ri-save-line icon"></i>Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+        <script>
+      (function () {
+        const openButtons = document.querySelectorAll("[data-open-modal]");
+        const closeButtons = document.querySelectorAll("[data-close-modal]");
+        openButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-modal");
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add("open");
+          });
+        });
+        closeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const modal = btn.closest(".crm-modal");
+            if (modal) modal.classList.remove("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("crm-modal")) {
+            e.target.classList.remove("open");
+          }
+        });
+
+        const toggles = document.querySelectorAll("[data-toggle-perms]");
+        toggles.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-toggle-perms");
+            const row = document.querySelector(`[data-perms-row='${id}']`);
+            if (row) row.classList.toggle("open");
+          });
+        });
+
+        const autoBtn = document.getElementById("autoPasswordBtn");
+        const pwd = document.getElementById("adminAutoPassword");
+        if (autoBtn && pwd) {
+          autoBtn.addEventListener("click", () => {
+            const rand = Math.random().toString(36).slice(-8);
+            pwd.value = rand;
+          });
+          if (!pwd.value) {
+            autoBtn.click();
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+
+

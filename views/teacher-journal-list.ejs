@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ustoz - Jurnal</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar admin-bar">
+      <div class="logo">KIVO TEACHER</div>
+      <div class="top-actions">
+        <a href="/teacher" class="link"><i class="ri-dashboard-line icon"></i>Bosh sahifa</a>
+        <a href="/teacher/lessons" class="link"><i class="ri-calendar-schedule-line icon"></i>Darslar</a>
+        <a href="/logout" class="link"><i class="ri-logout-circle-r-line icon"></i>Chiqish</a>
+      </div>
+    </header>
+
+    <main class="admin">
+      <h1><i class="ri-book-open-line icon"></i>Jurnal</h1>
+      <% if (lessons.length === 0) { %>
+        <p class="muted">Hozircha darslar yo'q.</p>
+      <% } else { %>
+        <ul class="simple-list">
+          <% lessons.forEach(l => { %>
+            <li>
+              <a class="link" href="/teacher/journal/<%= l.id %><%= l.link_date ? `?date=${l.link_date}` : '' %>"><%= l.title %></a>
+              <span class="muted"> - <%= l.subject %> • <%= l.group_name || "-" %> • <%= l.lesson_date || l.link_date || "" %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </main>
+  </body>
+</html>
+
+
